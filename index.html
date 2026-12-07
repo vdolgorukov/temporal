@@ -106,6 +106,11 @@ figure{margin:0}
 #line .axis{fill:none;stroke:var(--stroke);stroke-width:1.3}
 #line .ah{fill:var(--stroke)}
 #line .tick{stroke:var(--stroke);stroke-width:1.3}
+#line .tick-t{stroke-width:2.2}
+#line .tick-a{stroke:var(--muted);stroke-width:1.2}
+#line .mark{fill:var(--stroke)}
+#line .aux{color:var(--muted)}
+#line .aux .lbl-text{fill:var(--muted)}
 #line .guide{stroke:var(--grid-line);stroke-width:1;stroke-dasharray:3 4}
 #line .bar{fill:none;stroke-width:3;stroke-linecap:butt}
 #line .bar0{stroke:var(--bar)} #line .bar1{stroke:var(--bar2)} #line .bar2{stroke:var(--bar3)}
@@ -971,7 +976,7 @@ window.MathJax = {
       secModel: 'Model', secTask: 'Task', sets: 'Model as sets',
       caption: 'Model ',
       frameNote: 'The order of (ℝ, <) is dense, with no first and no last moment.',
-      setsNote: 'Only the named moments t₁, t₂, … are labelled on the picture. The other endpoints of the intervals are called a, b, c, … here and in the breakdown, for reference only.',
+      setsNote: 'The named moments of the task are t₁, t₂, …; the other endpoints of the intervals are labelled in small type as a, b, c, … — those are names for reference only, and the table does not ask about them.',
       order: 'Order: ', momentsHead: 'At the named moments: ', nothingTrue: 'no variable is true',
       momentHint: 'Click the name of a moment to see its future and its past.',
       futureOf: 'Future of ', pastOf: '; past: ',
@@ -1015,7 +1020,7 @@ window.MathJax = {
       secModel: 'Модель', secTask: 'Задание', sets: 'Модель в виде множеств',
       caption: 'Модель ',
       frameNote: 'Порядок (ℝ, <) плотный, без первого и последнего момента.',
-      setsNote: 'На рисунке подписаны только названные моменты t₁, t₂, … Остальные концы интервалов названы a, b, c, … здесь и в разборе — только для удобства ссылок.',
+      setsNote: 'Названные моменты задания — t₁, t₂, …; остальные концы интервалов подписаны мелко как a, b, c, … — это просто имена для ссылок, в таблице о них не спрашивают.',
       order: 'Порядок: ', momentsHead: 'В названных моментах: ', nothingTrue: 'ни одна переменная не истинна',
       momentHint: 'Нажмите на имя момента, чтобы увидеть его будущее и прошлое.',
       futureOf: 'Будущее ', pastOf: '; прошлое: ',
@@ -1297,8 +1302,13 @@ window.MathJax = {
       x1: 12, y1: fx(axisY), x2: fx(GEO.W - 12), y2: fx(axisY), 'class': 'axis',
       'marker-end': 'url(#tl-ah-end)', 'marker-start': 'url(#tl-ah-start)'
     }));
-    m.bp.forEach(function (pos) {
-      gA.appendChild(svgEl('line', { x1: fx(xs(pos)), y1: fx(axisY - 5), x2: fx(xs(pos)), y2: fx(axisY + 5), 'class': 'tick' }));
+    m.bp.forEach(function (pos, k) {
+      var isT = m.lab[k].kind === 't', x = xs(pos), h = isT ? 7 : 4;
+      gA.appendChild(svgEl('line', {
+        x1: fx(x), y1: fx(axisY - h), x2: fx(x), y2: fx(axisY + h),
+        'class': isT ? 'tick tick-t' : 'tick tick-a'
+      }));
+      if (isT) gA.appendChild(svgEl('circle', { cx: fx(x), cy: fx(axisY), r: 2.8, 'class': 'mark' }));
     });
 
     // оценки переменных: полосы над осью
@@ -1323,16 +1333,23 @@ window.MathJax = {
       }
     });
 
-    // имена под осью только у названных моментов: остальные точки на рисунке безымянны
+    // имена точек под осью: названные моменты крупно, остальные концы интервалов — мелко
     m.bp.forEach(function (pos, k) {
       var l = m.lab[k], x = xs(pos);
-      if (l.kind !== 't') return;
-      var wl = svgLabel(momentTex(l.i), 't', String(m.base + l.i), 19);
-      wl.place(x, labY);
-      var g = svgEl('g', { 'class': 'mname', 'data-i': l.i, role: 'button', tabindex: 0 });
-      g.appendChild(svgEl('rect', { 'class': 'hit', x: fx(x - wl.w / 2 - 6), y: fx(labY - wl.h / 2 - 5), width: fx(wl.w + 12), height: fx(wl.h + 10), rx: 7 }));
-      g.appendChild(wl.el);
-      gL.appendChild(g);
+      if (l.kind === 't') {
+        var wl = svgLabel(momentTex(l.i), 't', String(m.base + l.i), 22);
+        wl.place(x, labY + 1);
+        var g = svgEl('g', { 'class': 'mname', 'data-i': l.i, role: 'button', tabindex: 0 });
+        g.appendChild(svgEl('rect', { 'class': 'hit', x: fx(x - wl.w / 2 - 6), y: fx(labY - wl.h / 2 - 4), width: fx(wl.w + 12), height: fx(wl.h + 10), rx: 7 }));
+        g.appendChild(wl.el);
+        gL.appendChild(g);
+      } else {
+        var al = svgLabel(AUX[l.i], AUX[l.i], null, 16);
+        al.place(x, labY - 2);
+        var ag = svgEl('g', { 'class': 'aux' });
+        ag.appendChild(al.el);
+        gL.appendChild(ag);
+      }
     });
 
     svg.setAttribute('viewBox', [0, fx(topY - 10), GEO.W, fx(labY + 24 - topY + 10)].join(' '));
