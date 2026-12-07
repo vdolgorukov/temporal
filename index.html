@@ -1,0 +1,1923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Truth of Formulas in a Temporal Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{
+  --paper:#ffffff;
+  --text:#22252d;
+  --muted:#5f6576;
+  --stroke:#000000;
+  --rule:#dde0e8;
+  --rule-strong:#a3a9b8;
+  --accent:#34438b;
+  --on-accent:#ffffff;
+  --ok:#2c7a4b;
+  --err:#b53a2f;
+  --tint:#f3f5fa;
+  --bar:#3b4a93;
+  --bar2:#8a6a2f;
+  --bar3:#2f6b6b;
+  --fut:#34438b22;
+  --pst:#8a6a2f22;
+  --grid-line:#c9cedd;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#16181d; --text:#e4e6ec; --muted:#9aa0b1; --stroke:#e8eaf0;
+    --rule:#2d313c; --rule-strong:#565c6e; --accent:#a4b3f2; --on-accent:#141826;
+    --ok:#66c48b; --err:#f08172; --tint:#1e2129;
+    --bar:#9fb0f0; --bar2:#d8bc7e; --bar3:#86cccc;
+    --fut:#a4b3f233; --pst:#d8bc7e33; --grid-line:#3a4050; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16181d; --text:#e4e6ec; --muted:#9aa0b1; --stroke:#e8eaf0;
+  --rule:#2d313c; --rule-strong:#565c6e; --accent:#a4b3f2; --on-accent:#141826;
+  --ok:#66c48b; --err:#f08172; --tint:#1e2129;
+  --bar:#9fb0f0; --bar2:#d8bc7e; --bar3:#86cccc;
+  --fut:#a4b3f233; --pst:#d8bc7e33; --grid-line:#3a4050; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;background:var(--paper);color:var(--text);
+  font-family:"PT Serif",Georgia,"Times New Roman",serif;
+  font-size:1.0625rem;line-height:1.6;-webkit-text-size-adjust:100%;
+}
+main{max-width:1120px;margin:0 auto;padding:2.25rem 1.5rem 3rem}
+h1{font-size:clamp(1.55rem,1.2rem + 1.4vw,2.1rem);line-height:1.2;font-weight:700;margin:0 0 .45rem;letter-spacing:-.005em}
+.lead{margin:0;color:var(--muted);max-width:64ch}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.seg{display:inline-flex;flex-shrink:0;border:1.5px solid var(--rule-strong);border-radius:6px;overflow:hidden}
+.lang{margin-top:.3rem}
+.seg button{font:inherit;font-size:.85rem;letter-spacing:.04em;min-width:44px;min-height:36px;padding:0 .6rem;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.seg button + button{border-left:1.5px solid var(--rule-strong)}
+.seg button:hover{color:var(--accent)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin:1.4rem 0 2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--rule)}
+.variant{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.variant label{color:var(--muted)}
+.variant input{
+  font:inherit;width:7.5ch;padding:.35rem .5rem;border:1.5px solid var(--rule-strong);border-radius:6px;
+  background:var(--paper);color:var(--text);font-variant-numeric:tabular-nums;
+}
+.variant input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.msg{color:var(--err);font-size:.9rem;flex-basis:100%}
+.msg:empty{display:none}
+.spacer{flex:1}
+.level{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.level-label{color:var(--muted)}
+.level .seg button{letter-spacing:0;font-size:.92rem;padding:0 .75rem}
+.notation{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;flex-basis:100%}
+.notation-label{color:var(--muted)}
+.notation .seg button{letter-spacing:0;font-size:.95rem;padding:0 .8rem}
+.btn.sm.toggle{min-height:36px}
+.btn.toggle[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:disabled:hover{background:transparent}
+
+.btn{
+  font:inherit;font-size:.97rem;min-height:40px;padding:.4rem 1rem;border-radius:6px;cursor:pointer;
+  border:1.5px solid var(--accent);background:transparent;color:var(--accent);
+}
+.btn:hover{background:var(--tint)}
+.btn.sm{min-height:32px;padding:.1rem .75rem;font-size:.88rem}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:focus-visible,.linkbtn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:2.75rem;align-items:start}
+@media (max-width:880px){.workspace{grid-template-columns:minmax(0,1fr);gap:1.75rem}}
+
+figure{margin:0}
+#line{display:block;width:100%;height:auto;margin:0 auto;color:var(--stroke)}
+#line .axis{fill:none;stroke:var(--stroke);stroke-width:1.3}
+#line .ah{fill:var(--stroke)}
+#line .tick{stroke:var(--stroke);stroke-width:1.3}
+#line .guide{stroke:var(--grid-line);stroke-width:1;stroke-dasharray:3 4}
+#line .bar{fill:none;stroke-width:3;stroke-linecap:butt}
+#line .bar0{stroke:var(--bar)} #line .bar1{stroke:var(--bar2)} #line .bar2{stroke:var(--bar3)}
+#line .dot0{fill:var(--bar);stroke:var(--bar)} #line .dot1{fill:var(--bar2);stroke:var(--bar2)} #line .dot2{fill:var(--bar3);stroke:var(--bar3)}
+#line .hollow{fill:var(--paper);stroke-width:2.2}
+#line .lbl-text{font-family:"PT Serif",Georgia,serif;font-style:italic;fill:var(--stroke)}
+#line .aux .lbl-text{fill:var(--muted)}
+#line .shade-f{fill:var(--fut)} #line .shade-p{fill:var(--pst)}
+#line .mname{cursor:pointer;outline:none}
+#line .mname .hit{fill:transparent;stroke:none}
+#line .mname:hover .hit{fill:var(--tint)}
+#line .mname:focus-visible .hit{stroke:var(--accent);stroke-width:2}
+#line .mname.sel .hit{fill:var(--accent)}
+#line .mname.sel .lbl-text{fill:var(--on-accent)}
+.reach-note{text-align:center;font-size:.95rem;margin:.35rem 0 0;min-height:1.6em}
+.reach-note.hint-on{color:var(--muted);font-size:.88rem}
+figcaption{text-align:center;color:var(--muted);font-size:.95rem;margin-top:.6rem}
+.framenote{display:block;font-size:.9rem}
+
+details{margin-top:1.25rem;border-top:1px solid var(--rule);padding-top:.75rem}
+summary{cursor:pointer;color:var(--accent);width:max-content;max-width:100%}
+.setlist{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.45rem}
+.setlist li{line-height:2}
+.note{color:var(--muted);font-size:.95rem;margin:.6rem 0 0}
+.sem{margin:.75rem 0 0;padding:0;list-style:none;display:grid;gap:.5rem}
+
+.m{display:inline-block;line-height:1}
+.m svg{overflow:visible}
+.m-fallback{font-style:normal}
+.m-fallback i{font-style:italic}
+
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.grid{border-collapse:collapse;width:100%;min-width:330px}
+.grid th,.grid td{padding:.5rem .3rem;border-bottom:1px solid var(--rule);text-align:center;vertical-align:middle}
+.grid thead th{font-weight:400;color:var(--muted);border-bottom:1.5px solid var(--rule-strong);padding-top:0}
+.grid .fcol{text-align:left;padding-left:0;width:100%}
+.fhead{display:flex;align-items:baseline;gap:.5rem}
+.num{color:var(--muted);font-variant-numeric:tabular-nums;min-width:2em}
+.formula{font-size:1.12rem;white-space:nowrap}
+.grid .nonecol{border-left:1px solid var(--rule);padding-left:.55rem}
+.nonehead{display:inline-block;font-size:.8rem;line-height:1.15;max-width:5.4em}
+.rowstatus{display:flex;gap:.9rem;align-items:center;min-height:32px;margin:.3rem 0 0 2.5em;font-size:.9rem}
+.rowstatus [hidden]{display:none}
+.res.ok{color:var(--ok)}
+.res.bad{color:var(--err)}
+.linkbtn{font:inherit;font-size:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+.cell{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer;vertical-align:middle}
+.cell input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.box{
+  width:28px;height:28px;border:1.5px solid var(--rule-strong);border-radius:5px;display:grid;place-items:center;
+  background:var(--paper);color:var(--on-accent);transition:background-color .12s,border-color .12s;
+}
+.box svg{width:16px;height:16px;display:none}
+.cell:hover .box{border-color:var(--accent)}
+.cell input:focus-visible + .box{outline:2px solid var(--accent);outline-offset:2px}
+.cell input:checked + .box{background:var(--accent);border-color:var(--accent)}
+.cell input:checked + .box .i-check{display:block}
+.cell.r-hit input + .box{background:var(--ok);border-color:var(--ok)}
+.cell.r-extra input + .box{background:var(--err);border-color:var(--err)}
+.cell.r-extra input:checked + .box .i-check{display:none}
+.cell.r-extra input:checked + .box .i-cross{display:block}
+.cell.r-miss .box{border:2px dashed var(--err);background:transparent;color:var(--err)}
+.cell.r-miss .box .i-check{display:block}
+
+tr.bd td{text-align:left;background:var(--tint);padding:.65rem .9rem}
+tr.bd[hidden]{display:none}
+.bd-intro{margin:0 0 .4rem;color:var(--muted);font-size:.9rem}
+.bd-list{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.custom{margin-top:1rem;padding:1rem;border:1px solid var(--rule);border-radius:8px;background:var(--tint)}
+.custom[hidden]{display:none}
+.custom label{display:block;color:var(--muted);margin-bottom:.35rem}
+.custom-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.custom-row input{
+  flex:1 1 14rem;min-width:0;font:inherit;font-size:1.1rem;padding:.4rem .6rem;border:1.5px solid var(--rule-strong);border-radius:6px;
+  background:var(--paper);color:var(--text);
+}
+.custom-row input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.palette{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.palette button{font:inherit;font-size:1.05rem;min-width:40px;min-height:40px;padding:0 .5rem;border:1.5px solid var(--rule-strong);border-radius:6px;background:var(--paper);color:var(--text);cursor:pointer}
+.palette button:hover{border-color:var(--accent);color:var(--accent)}
+.palette button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.palette .atom{font-style:italic}
+.preview{margin:.6rem 0 0;min-height:1.6em}
+.preview .err{color:var(--err)}
+.hint{margin:.5rem 0 0;color:var(--muted);font-size:.88rem}
+.rm{font:inherit;font-size:1.1rem;line-height:1;width:32px;height:32px;margin-left:auto;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0}
+.rm:hover{color:var(--err);background:var(--tint)}
+.rm:focus-visible{outline:2px solid var(--accent)}
+.mine{color:var(--muted);font-size:.8rem;font-style:italic;white-space:nowrap}
+#summary{margin:1rem 0 0;font-size:1.05rem;min-height:1.6em}
+#summary .ok{color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:.9rem;color:var(--muted);font-size:.9rem}
+.legend[hidden]{display:none}
+.lg{display:inline-flex;align-items:center;gap:.45rem}
+.sw{width:18px;height:18px;border-radius:4px;display:inline-grid;place-items:center;color:var(--on-accent)}
+.sw svg{width:12px;height:12px}
+.sw-hit{background:var(--ok)}
+.sw-extra{background:var(--err)}
+.sw-miss{border:2px dashed var(--err);color:var(--err)}
+
+@media (max-width:520px){
+  main{padding:1.5rem 1rem 2.5rem}
+  .cell{width:38px;height:38px}
+  .box{width:26px;height:26px}
+  .rowstatus{margin-left:0;flex-wrap:wrap}
+}
+/* узкий экран: формула занимает отдельную строку над клетками, горизонтальной прокрутки нет */
+@media (max-width:560px){
+  table.grid{min-width:0}
+  table.grid,.grid thead,.grid tbody{display:block}
+  .grid tr{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));align-items:center;border-bottom:1px solid var(--rule)}
+  .grid thead tr{border-bottom:1.5px solid var(--rule-strong)}
+  .grid th,.grid td{border-bottom:0;padding:.35rem .1rem}
+  .grid thead th{padding-bottom:.4rem}
+  .grid .fcol{grid-column:1 / -1;padding:.65rem 0 .1rem}
+  .grid thead th.fcol{display:none}
+  .grid tr.bd:not([hidden]){display:block}
+  .grid tr.bd td{display:block}
+}
+@media (prefers-reduced-motion:reduce){.box{transition:none}}
+</style>
+<script>
+window.MathJax = {
+  svg: { fontCache: 'none' },
+  options: { enableMenu: false },
+  startup: {
+    typeset: false,
+    ready: function () {
+      MathJax.startup.defaultReady();
+      MathJax.startup.promise.then(function () {
+        window.__mjReady = true;
+        if (typeof window.__onMathReady === 'function') window.__onMathReady();
+      });
+    }
+  }
+};
+</script>
+<script async id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1 data-i18n="title">Truth of Formulas in a Temporal Model</h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <div class="lang seg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="variant">
+      <label for="variant" data-i18n="variant"></label>
+      <input id="variant" type="text" inputmode="numeric" autocomplete="off" maxlength="5">
+      <button class="btn" id="open" type="button" data-i18n="open"></button>
+      <span class="msg" id="variant-msg" role="alert"></span>
+    </div>
+    <div class="level">
+      <span class="level-label" id="level-label" data-i18n="level"></span>
+      <div class="seg" role="group" aria-labelledby="level-label">
+        <button type="button" data-level="easy" data-i18n="easy"></button><button type="button" data-level="medium" data-i18n="medium"></button><button type="button" data-level="hard" data-i18n="hard"></button>
+      </div>
+      <button type="button" class="btn sm toggle" id="until" aria-pressed="false" data-i18n="untilBtn"></button>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn" id="new" type="button" data-i18n="newTask"></button>
+    <button class="btn" id="book" type="button" data-i18n="bookTask"></button>
+    <div class="notation">
+      <span class="notation-label" id="nota-label" data-i18n="notaLabel"></span>
+      <div class="seg" role="group" aria-labelledby="nota-label">
+        <button type="button" data-nota="fgph">F G P H</button><button type="button" data-nota="box">◇ □ ◇⁻ □⁻</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <section data-i18n-aria="secModel">
+      <figure>
+        <svg id="line" xmlns="http://www.w3.org/2000/svg" role="group"></svg>
+        <p class="reach-note" id="reach-note" aria-live="polite"></p>
+        <figcaption id="caption"></figcaption>
+      </figure>
+      <details>
+        <summary data-i18n="sets"></summary>
+        <ul class="setlist" id="sets"></ul>
+        <p class="note" data-i18n="setsNote"></p>
+      </details>
+    </section>
+
+    <section data-i18n-aria="secTask">
+      <div class="table-wrap">
+        <table class="grid" id="grid">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="check" type="button" data-i18n="checkAll"></button>
+        <button class="btn" id="reset" type="button" data-i18n="reset"></button>
+        <button class="btn" id="custom-open" type="button" aria-controls="custom" aria-expanded="false" data-i18n="customOpen"></button>
+      </div>
+      <form class="custom" id="custom" hidden novalidate>
+        <label for="custom-input" data-i18n="customLabel"></label>
+        <div class="custom-row">
+          <input id="custom-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="custom-preview custom-hint">
+          <button class="btn primary" type="submit" data-i18n="customAdd"></button>
+          <button class="btn" type="button" id="custom-cancel" data-i18n="cancel"></button>
+        </div>
+        <div class="palette" id="palette"></div>
+        <p class="preview" id="custom-preview" aria-live="polite"></p>
+        <p class="hint" id="custom-hint" data-i18n="customHint"></p>
+      </form>
+      <p id="summary" aria-live="polite"></p>
+      <div class="legend" id="legend" hidden>
+        <span class="lg"><span class="sw sw-hit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span data-i18n="lgHit"></span></span>
+        <span class="lg"><span class="sw sw-extra"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span data-i18n="lgExtra"></span></span>
+        <span class="lg"><span class="sw sw-miss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span data-i18n="lgMiss"></span></span>
+      </div>
+      <details>
+        <summary data-i18n="semHead"></summary>
+        <ul class="sem" id="sem"></ul>
+        <p class="note" data-i18n="semNote"></p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= Логика (без DOM) ================= */
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // ----- формулы -----
+  var AT = { p: { t: 'p' }, q: { t: 'q' }, r: { t: 'r' } };
+  var BOT = { t: 'bot' }, TOP = { t: 'top' };
+  var BOOL = { and: 1, or: 1, imp: 1, iff: 1 };
+  var BIN = { and: 1, or: 1, imp: 1, iff: 1, U: 1, S: 1 };
+  var MONO = { F: 1, G: 1, P: 1, H: 1 };
+  var DUAL = { F: 'G', G: 'F', P: 'H', H: 'P' };
+  function mk(t, a, b) { return { t: t, a: a, b: b }; }
+
+  function key(f) {
+    if (AT[f.t] || f.t === 'bot' || f.t === 'top') return f.t;
+    if (f.t === 'not') return '~' + key(f.a);
+    if (MONO[f.t]) return f.t + key(f.a);
+    if (f.t === 'U' || f.t === 'S') return f.t + '(' + key(f.a) + ',' + key(f.b) + ')';
+    return '(' + key(f.a) + ' ' + f.t + ' ' + key(f.b) + ')';
+  }
+  function size(f) {
+    if (BIN[f.t]) return 1 + size(f.a) + size(f.b);
+    if (f.a) return 1 + size(f.a);
+    return 1;
+  }
+  function tDepth(f) {
+    if (MONO[f.t]) return 1 + tDepth(f.a);
+    if (f.t === 'U' || f.t === 'S') return 1 + Math.max(tDepth(f.a), tDepth(f.b));
+    if (BOOL[f.t]) return Math.max(tDepth(f.a), tDepth(f.b));
+    return f.a ? tDepth(f.a) : 0;
+  }
+  // в шкале (R, <) отношение транзитивно, поэтому FF, GG, PP, HH не дают ничего нового
+  function wellFormed(f) {
+    if (AT[f.t] || f.t === 'bot' || f.t === 'top') return true;
+    if (f.t === 'not') return f.a.t !== 'not' && f.a.t !== 'bot' && f.a.t !== 'top' && wellFormed(f.a);
+    if (MONO[f.t]) {
+      if (f.a.t === f.t) return false;
+      if (f.a.t === 'not' && f.a.a.t === DUAL[f.t]) return false;
+      return wellFormed(f.a);
+    }
+    var ka = key(f.a), kb = key(f.b);
+    if (f.t === 'U' || f.t === 'S') return ka !== kb && wellFormed(f.a) && wellFormed(f.b);
+    return ka !== kb && ka !== '~' + kb && kb !== '~' + ka && wellFormed(f.a) && wellFormed(f.b);
+  }
+  function atomsIn(f, acc) {
+    if (AT[f.t]) acc[f.t] = true;
+    else if (BIN[f.t]) { atomsIn(f.a, acc); atomsIn(f.b, acc); }
+    else if (f.a) atomsIn(f.a, acc);
+    return acc;
+  }
+  function hasOp(f, list) {
+    if (list.indexOf(f.t) >= 0) return true;
+    if (BIN[f.t]) return hasOp(f.a, list) || hasOp(f.b, list);
+    return f.a ? hasOp(f.a, list) : false;
+  }
+  // составные подформулы в порядке построения
+  function subformulas(f) {
+    var list = [], seen = {};
+    (function walk(g) {
+      if (BIN[g.t]) { walk(g.a); walk(g.b); }
+      else if (g.a) walk(g.a);
+      else return;
+      var k = key(g);
+      if (!seen[k]) { seen[k] = true; list.push(g); }
+    })(f);
+    return list;
+  }
+
+  /* ----- модель на шкале (R, <) -----
+     Оценка каждой переменной — объединение интервалов с концами в точках сетки.
+     Разбиение прямой на клетки: клетка 0 = (-inf, b0), клетка 1 = {b0},
+     клетка 2 = (b0, b1), ..., клетка 2B = (b[B-1], +inf).
+     Нечётные клетки — точки, чётные — открытые интервалы.
+     Истинность любой формулы постоянна внутри клетки, поэтому значение формулы —
+     это булев массив по клеткам. */
+
+  function cellIn(m, i, iv) {
+    var bp = m.bp, x;
+    if (i % 2 === 1) {
+      x = bp[(i - 1) / 2];
+      return (x > iv.a || (x === iv.a && !iv.ao)) && (x < iv.b || (x === iv.b && !iv.bo));
+    }
+    var lo = i === 0 ? -Infinity : bp[i / 2 - 1];
+    var hi = i === m.nc - 1 ? Infinity : bp[i / 2];
+    return iv.a <= lo && iv.b >= hi;
+  }
+  function cellsOfSet(m, ivs) {
+    var out = [], i, j;
+    for (i = 0; i < m.nc; i++) {
+      var v = false;
+      for (j = 0; j < ivs.length; j++) if (cellIn(m, i, ivs[j])) { v = true; break; }
+      out.push(v);
+    }
+    return out;
+  }
+  function buildModel(atoms, sets, named, base) {
+    var pos = {}, i;
+    named.forEach(function (x) { pos[x] = 1; });
+    atoms.forEach(function (a) {
+      sets[a].forEach(function (iv) {
+        if (isFinite(iv.a)) pos[iv.a] = 1;
+        if (isFinite(iv.b)) pos[iv.b] = 1;
+      });
+    });
+    var bp = Object.keys(pos).map(Number).sort(function (x, y) { return x - y; });
+    var m = {
+      atoms: atoms, sets: sets, bp: bp, nc: 2 * bp.length + 1,
+      named: named.slice().sort(function (x, y) { return x - y; }),
+      base: base == null ? 1 : base
+    };
+    m.namedCell = m.named.map(function (x) { return 2 * bp.indexOf(x) + 1; });
+    m.cells = {};
+    atoms.forEach(function (a) { m.cells[a] = cellsOfSet(m, sets[a]); });
+    m.lab = bp.map(function (x) { return { kind: 'aux', i: 0 }; });
+    var aux = 0;
+    bp.forEach(function (x, k) {
+      var ni = m.named.indexOf(x);
+      if (ni >= 0) m.lab[k] = { kind: 't', i: ni };
+      else { m.lab[k] = { kind: 'aux', i: aux }; aux++; }
+    });
+    return m;
+  }
+
+  function untilSet(A, B, nc, dir) {
+    var out = [], i, j;
+    for (i = 0; i < nc; i++) {
+      var ok = false, stop = false;
+      if (i % 2 === 0) {
+        if (A[i] && B[i]) ok = true;
+        else if (!B[i]) stop = true;
+      }
+      if (!ok && !stop) {
+        for (j = i + dir; j >= 0 && j < nc; j += dir) {
+          if (A[j] && (j % 2 === 1 || B[j])) { ok = true; break; }
+          if (!B[j]) break;
+        }
+      }
+      out.push(ok);
+    }
+    return out;
+  }
+
+  function evalF(f, m) {
+    var nc = m.nc, out = [], i, A, B, acc, aux;
+    switch (f.t) {
+      case 'p': case 'q': case 'r': return m.cells[f.t];
+      case 'bot': for (i = 0; i < nc; i++) out.push(false); return out;
+      case 'top': for (i = 0; i < nc; i++) out.push(true); return out;
+      case 'not': A = evalF(f.a, m); for (i = 0; i < nc; i++) out.push(!A[i]); return out;
+      case 'and': A = evalF(f.a, m); B = evalF(f.b, m); for (i = 0; i < nc; i++) out.push(A[i] && B[i]); return out;
+      case 'or': A = evalF(f.a, m); B = evalF(f.b, m); for (i = 0; i < nc; i++) out.push(A[i] || B[i]); return out;
+      case 'imp': A = evalF(f.a, m); B = evalF(f.b, m); for (i = 0; i < nc; i++) out.push(!A[i] || B[i]); return out;
+      case 'iff': A = evalF(f.a, m); B = evalF(f.b, m); for (i = 0; i < nc; i++) out.push(A[i] === B[i]); return out;
+      case 'F':
+        A = evalF(f.a, m); aux = []; acc = false;
+        for (i = nc - 1; i >= 0; i--) { aux[i] = acc; acc = acc || A[i]; }
+        for (i = 0; i < nc; i++) out.push((i % 2 === 0 && A[i]) || aux[i]);
+        return out;
+      case 'G':
+        A = evalF(f.a, m); aux = []; acc = true;
+        for (i = nc - 1; i >= 0; i--) { aux[i] = acc; acc = acc && A[i]; }
+        for (i = 0; i < nc; i++) out.push((i % 2 === 1 || A[i]) && aux[i]);
+        return out;
+      case 'P':
+        A = evalF(f.a, m); aux = []; acc = false;
+        for (i = 0; i < nc; i++) { aux[i] = acc; acc = acc || A[i]; }
+        for (i = 0; i < nc; i++) out.push((i % 2 === 0 && A[i]) || aux[i]);
+        return out;
+      case 'H':
+        A = evalF(f.a, m); aux = []; acc = true;
+        for (i = 0; i < nc; i++) { aux[i] = acc; acc = acc && A[i]; }
+        for (i = 0; i < nc; i++) out.push((i % 2 === 1 || A[i]) && aux[i]);
+        return out;
+      case 'U': return untilSet(evalF(f.a, m), evalF(f.b, m), nc, 1);
+      case 'S': return untilSet(evalF(f.a, m), evalF(f.b, m), nc, -1);
+    }
+    throw new Error('unknown node ' + f.t);
+  }
+
+  // значение формулы в названных моментах: битовая маска
+  function namedMask(cells, m) {
+    var r = 0;
+    m.namedCell.forEach(function (c, i) { if (cells[c]) r |= 1 << i; });
+    return r;
+  }
+
+  // булев массив по клеткам -> список интервалов
+  function toIntervals(cells, m) {
+    var res = [], i = 0, nc = m.nc;
+    while (i < nc) {
+      if (!cells[i]) { i++; continue; }
+      var s = i;
+      while (i + 1 < nc && cells[i + 1]) i++;
+      var e = i, a, ao, b, bo;
+      if (s === 0) { a = -Infinity; ao = true; }
+      else if (s % 2 === 1) { a = m.bp[(s - 1) / 2]; ao = false; }
+      else { a = m.bp[s / 2 - 1]; ao = true; }
+      if (e === nc - 1) { b = Infinity; bo = true; }
+      else if (e % 2 === 1) { b = m.bp[(e - 1) / 2]; bo = false; }
+      else { b = m.bp[e / 2]; bo = true; }
+      res.push({ a: a, ao: ao, b: b, bo: bo });
+      i = e + 1;
+    }
+    return res;
+  }
+
+  /* ----- генератор модели ----- */
+  var GRID = 12;                       // позиции 1..12
+
+  function ipos(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
+  function openFlag(rng) { return rng() < 0.32; }
+
+  function shapeSeg(rng) {
+    var a = ipos(rng, 2, GRID - 4), b = ipos(rng, a + 2, Math.min(GRID - 1, a + 6));
+    return [{ a: a, ao: openFlag(rng), b: b, bo: openFlag(rng) }];
+  }
+  function shapeRayR(rng) { var a = ipos(rng, 3, GRID - 2); return [{ a: a, ao: openFlag(rng), b: Infinity, bo: true }]; }
+  function shapeRayL(rng) { var b = ipos(rng, 3, GRID - 2); return [{ a: -Infinity, ao: true, b: b, bo: openFlag(rng) }]; }
+  function shapeTwo(rng) {
+    var a = ipos(rng, 1, 3), b = ipos(rng, a + 1, a + 3);
+    var c = ipos(rng, b + 2, Math.min(GRID - 2, b + 4)), d = ipos(rng, c + 1, Math.min(GRID, c + 3));
+    return [{ a: a, ao: openFlag(rng), b: b, bo: openFlag(rng) }, { a: c, ao: openFlag(rng), b: d, bo: openFlag(rng) }];
+  }
+  function shapePt(rng) { var a = ipos(rng, 3, GRID - 2); return [{ a: a, ao: false, b: a, bo: false }]; }
+  function shapeComp(rng) {
+    var a = ipos(rng, 2, GRID - 5), b = ipos(rng, a + 3, GRID - 1);
+    return [{ a: -Infinity, ao: true, b: a, bo: openFlag(rng) }, { a: b, ao: openFlag(rng), b: Infinity, bo: true }];
+  }
+  var SHAPES = {
+    seg: shapeSeg, rayR: shapeRayR, rayL: shapeRayL, two: shapeTwo, pt: shapePt, comp: shapeComp
+  };
+
+  var LEVELS = {
+    easy: {
+      atoms: function () { return ['p', 'q']; },
+      shapes: ['seg', 'seg', 'rayR', 'rayL'],
+      named: function () { return 4; },
+      maxBp: 7,
+      count: function () { return 4; },
+      slots: function () { return ['T1', 'T1', 'T1', 'T3']; },
+      alt: ['T1', 'T3'], maxSize: 5, needDepth: 1, maxDepth: 1
+    },
+    medium: {
+      atoms: function () { return ['p', 'q']; },
+      shapes: ['seg', 'seg', 'rayR', 'rayL', 'two', 'pt'],
+      named: function (rng) { return rng() < 0.5 ? 4 : 5; },
+      maxBp: 8,
+      count: function (rng) { return rng() < 0.5 ? 5 : 6; },
+      slots: function (rng, k) {
+        var s = ['T1', 'T1', 'T2', 'T3', 'T5'];
+        if (rng() < 0.4) s[2] = 'T4';
+        if (k === 6) s.push(rng() < 0.5 ? 'T4' : 'T2');
+        return s;
+      },
+      alt: ['T1', 'T3', 'T2', 'T4', 'T5'], maxSize: 9, needDepth: 2, maxDepth: 3
+    },
+    hard: {
+      atoms: function (rng) { return rng() < 0.45 ? ['p', 'q'] : ['p', 'q', 'r']; },
+      shapes: ['seg', 'rayR', 'rayL', 'two', 'pt', 'comp'],
+      named: function (rng) { return rng() < 0.4 ? 4 : 5; },
+      maxBp: 9,
+      count: function (rng) { return rng() < 0.5 ? 6 : 7; },
+      slots: function (rng, k) {
+        var s = ['T2', 'T4', 'T5', 'T6', 'T3', 'T1'];
+        if (k === 7) s.push(rng() < 0.5 ? 'T6' : 'T4');
+        return s;
+      },
+      alt: ['T4', 'T5', 'T2', 'T6', 'T3'], maxSize: 13, needDepth: 3, maxDepth: 4, allAtoms: true
+    }
+  };
+
+  // модель из упражнения 12.3 задачника
+  function bookModel() {
+    return buildModel(['p', 'q'],
+      { p: [{ a: 3, ao: false, b: 10, bo: false }], q: [{ a: 7, ao: false, b: Infinity, bo: true }] },
+      [1, 5, 8, 12], 0);
+  }
+  function bookFormulas() {
+    var p = AT.p, q = AT.q;
+    return [
+      mk('and', p, q),
+      mk('F', p), mk('F', q), mk('G', p), mk('G', q),
+      mk('P', p), mk('P', q), mk('H', p), mk('H', q),
+      mk('F', mk('and', p, q)), mk('P', mk('and', p, q)),
+      mk('F', mk('G', p)), mk('F', mk('G', q)),
+      mk('P', mk('H', p)), mk('P', mk('H', q))
+    ];
+  }
+
+  function genModel(rng, level) {
+    var cfg = LEVELS[level || 'medium'];
+    var atoms = cfg.atoms(rng);
+    var k = cfg.named(rng);
+    var last = null;
+    for (var tries = 0; tries < 2500; tries++) {
+      var sets = {}, i, bad = false;
+      atoms.forEach(function (a) {
+        var sh = cfg.shapes[Math.floor(rng() * cfg.shapes.length)];
+        sets[a] = SHAPES[sh](rng);
+      });
+      // точки сетки, занятые концами интервалов
+      var ends = {};
+      atoms.forEach(function (a) {
+        sets[a].forEach(function (iv) {
+          if (isFinite(iv.a)) ends[iv.a] = 1;
+          if (isFinite(iv.b)) ends[iv.b] = 1;
+        });
+      });
+      // названные моменты: по одному в каждой из k зон, по возможности не в концах интервалов
+      var named = [], step = (GRID - 1) / k;
+      for (i = 0; i < k; i++) {
+        var lo = 1 + Math.round(i * step), hi = Math.max(lo, Math.round((i + 1) * step));
+        var x = ipos(rng, lo, hi);
+        if (ends[x] && rng() < 0.7) x = ipos(rng, lo, hi);
+        named.push(x);
+      }
+      for (i = 1; i < named.length; i++) if (named[i] <= named[i - 1]) bad = true;
+      if (bad) continue;
+      var m = buildModel(atoms, sets, named, 1);
+      if (m.bp.length > cfg.maxBp) continue;
+      last = m;
+      // каждая переменная истинна хотя бы в одном названном моменте и ложна хотя бы в одном
+      var fine = atoms.every(function (a) {
+        var mask = namedMask(m.cells[a], m), full = (1 << k) - 1;
+        return mask !== 0 && mask !== full;
+      });
+      if (!fine) continue;
+      if (tries < 1600) {
+        // интереснее, если где-то истинны сразу две переменные, а где-то — ни одна
+        var both = 0, none = 0;
+        m.namedCell.forEach(function (c) {
+          var n = atoms.filter(function (a) { return m.cells[a][c]; }).length;
+          if (n >= 2) both++;
+          if (n === 0) none++;
+        });
+        if (!both || !none) continue;
+      }
+      return m;
+    }
+    return last || bookModel();
+  }
+
+  /* ----- генератор формул ----- */
+  function makeGen(rng, names) {
+    var pool = names.map(function (a) { return AT[a]; });
+    function pick(a) { return a[Math.floor(rng() * a.length)]; }
+    function atom() { return pick(pool); }
+    function other(a) { return pick(pool.filter(function (x) { return x !== a; })); }
+    function lit() { var a = atom(); return rng() < 0.25 ? mk('not', a) : a; }
+    function binop() { var r = rng(); return r < 0.32 ? 'and' : r < 0.58 ? 'or' : r < 0.84 ? 'imp' : 'iff'; }
+    function Fut() { return rng() < 0.5 ? 'F' : 'G'; }
+    function Pst() { return rng() < 0.5 ? 'P' : 'H'; }
+    function Mo() { return rng() < 0.5 ? Fut() : Pst(); }
+    function simple() {
+      if (rng() < 0.5) return lit();
+      var a = atom(), x = a, y = other(a);
+      if (rng() < 0.2) x = mk('not', x);
+      if (rng() < 0.2) y = mk('not', y);
+      return rng() < 0.5 ? mk(binop(), x, y) : mk(binop(), y, x);
+    }
+    return {
+      // глубина 1
+      T1: function () { return mk(Mo(), simple()); },
+      // глубина 2, операторы одного направления
+      T2: function () {
+        var r = rng();
+        if (r < 0.5) return rng() < 0.5 ? mk(Fut(), mk(Fut(), lit())) : mk(Pst(), mk(Pst(), lit()));
+        if (r < 0.78) return mk(Mo(), mk('not', mk(Mo(), atom())));
+        return mk('not', mk(Mo(), mk(Mo(), atom())));
+      },
+      // булевы комбинации временных формул
+      T3: function () {
+        var r = rng(), a = atom(), b = other(a);
+        if (r < 0.25) { var x = rng() < 0.5 ? a : b; return mk('imp', x, mk(rng() < 0.5 ? 'G' : 'H', mk(rng() < 0.5 ? 'P' : 'F', x))); }
+        if (r < 0.5) return mk(binop(), mk(Fut(), a), mk(Pst(), rng() < 0.5 ? b : a));
+        if (r < 0.75) return mk(binop(), mk(Mo(), lit()), lit());
+        return mk('not', mk(Mo(), simple()));
+      },
+      // глубина 2, прошлое под будущим и наоборот
+      T4: function () {
+        var r = rng(), a = atom();
+        if (r < 0.45) return mk(Fut(), mk(Pst(), lit()));
+        if (r < 0.9) return mk(Pst(), mk(Fut(), lit()));
+        return mk('not', mk(Fut(), mk(Pst(), a)));
+      },
+      // оператор над булевой комбинацией с оператором внутри
+      T5: function () {
+        var a = atom(), b = other(a);
+        if (rng() < 0.5) return mk(Mo(), mk(binop(), rng() < 0.5 ? a : mk('not', a), mk(Mo(), b)));
+        return mk(Mo(), mk(binop(), mk(Mo(), a), rng() < 0.5 ? b : mk('not', b)));
+      },
+      // глубина 3
+      T6: function () {
+        var r = rng(), a = atom(), b = other(a);
+        if (r < 0.35) return mk(Mo(), mk(Mo(), mk(Mo(), lit())));
+        if (r < 0.7) return mk(Mo(), mk(binop(), mk(Mo(), a), mk(Mo(), rng() < 0.5 ? b : mk('not', b))));
+        return mk(binop(), mk(Fut(), mk(Fut(), a)), mk(Pst(), mk('not', mk(Pst(), b))));
+      },
+      // «до тех пор, пока» и «с тех пор, как»
+      TU: function () {
+        var r = rng(), a = atom(), b = other(a), op = rng() < 0.5 ? 'U' : 'S';
+        if (r < 0.4) return mk(op, a, b);
+        if (r < 0.6) return mk(op, rng() < 0.5 ? mk('not', a) : a, b);
+        if (r < 0.75) return mk('not', mk(op, a, b));
+        if (r < 0.9) return mk(op, mk('and', a, b), rng() < 0.5 ? a : b);
+        return mk(Mo(), mk(op, a, b));
+      }
+    };
+  }
+
+  function genFormulas(m, rng, level, until) {
+    var cfg = LEVELS[level || 'medium'];
+    var G = makeGen(rng, m.atoms);
+    var k = cfg.count(rng);
+    var nk = m.named.length, full = (1 << nk) - 1;
+    var best = null;
+    for (var attempt = 0; attempt < 40; attempt++) {
+      var slots = cfg.slots(rng, k);
+      if (until) {
+        slots[1] = 'TU';
+        if (k >= 6) slots[k - 1] = 'TU';
+      }
+      var out = [], keys = {}, maskCount = {};
+      var tryPick = function (gen, tries, mode) {
+        for (var t = 0; t < tries; t++) {
+          var f = gen();
+          if (!wellFormed(f) || size(f) > cfg.maxSize) continue;
+          if (cfg.maxDepth && tDepth(f) > cfg.maxDepth) continue;
+          if (cfg.needDepth === 1 && tDepth(f) !== 1) continue;
+          var kf = key(f);
+          if (keys[kf]) continue;
+          var v = namedMask(evalF(f, m), m);
+          if (mode === 'strict' && (v === 0 || v === full)) continue;
+          if (mode === 'strict' && (maskCount[v] || 0) >= 2) continue;
+          if (mode === 'empty' && v !== 0) continue;
+          return { f: f, v: v };
+        }
+        return null;
+      };
+      var emptySlot = rng() < 0.35 ? Math.floor(rng() * slots.length) : -1;
+      for (var s = 0; s < slots.length; s++) {
+        var alt = cfg.alt, a, c = null;
+        if (s === emptySlot && slots[s] !== 'TU') {
+          c = tryPick(G[slots[s]], 250, 'empty');
+          for (a = 0; a < alt.length && !c; a++) c = tryPick(G[alt[a]], 150, 'empty');
+        }
+        if (!c) c = tryPick(G[slots[s]], 300, 'strict');
+        if (!c && slots[s] === 'TU') c = tryPick(G.TU, 300, 'any');
+        for (a = 0; a < alt.length && !c; a++) c = tryPick(G[alt[a]], 200, 'strict');
+        if (!c) c = tryPick(G[slots[s]], 200, 'any');
+        if (!c) continue;
+        keys[key(c.f)] = true;
+        maskCount[c.v] = (maskCount[c.v] || 0) + 1;
+        out.push(c.f);
+      }
+      var good = out.length === k &&
+        out.some(function (f) { return hasOp(f, ['F', 'G']); }) &&
+        out.some(function (f) { return hasOp(f, ['P', 'H']); }) &&
+        (until ? out.some(function (f) { return hasOp(f, ['U', 'S']); }) : true) &&
+        (cfg.needDepth === 1
+          ? out.every(function (f) { return tDepth(f) === 1; })
+          : out.some(function (f) { return tDepth(f) >= cfg.needDepth; })) &&
+        (!cfg.allAtoms || (function () {
+          var used = {};
+          out.forEach(function (f) { atomsIn(f, used); });
+          return m.atoms.every(function (x) { return used[x]; });
+        })());
+      if (good) return out;
+      if (!best || out.length > best.length) best = out;
+    }
+    return best;
+  }
+
+  /* ----- печать ----- */
+  var OPS = { and: ['\\wedge', '∧'], or: ['\\vee', '∨'], imp: ['\\to', '→'], iff: ['\\leftrightarrow', '↔'] };
+  var MONO_TEX = {
+    fgph: { F: 'F', G: 'G', P: 'P', H: 'H' },
+    box: { F: '\\Diamond ', G: '\\Box ', P: '\\Diamond^{-}', H: '\\Box^{-}' }
+  };
+  var MONO_TXT = {
+    fgph: { F: 'F', G: 'G', P: 'P', H: 'H' },
+    box: { F: '◇', G: '□', P: '◇⁻', H: '□⁻' }
+  };
+  function toTex(f, nested, nota) {
+    nota = nota || 'fgph';
+    switch (f.t) {
+      case 'p': case 'q': case 'r': return f.t;
+      case 'bot': return '\\bot';
+      case 'top': return '\\top';
+      case 'not': return '\\neg ' + toTex(f.a, true, nota);
+      case 'F': case 'G': case 'P': case 'H':
+        return MONO_TEX[nota][f.t] + toTex(f.a, true, nota);
+      case 'U': case 'S':
+        return f.t + '(' + toTex(f.a, false, nota) + ', ' + toTex(f.b, false, nota) + ')';
+      default:
+        var s = toTex(f.a, true, nota) + ' ' + OPS[f.t][0] + ' ' + toTex(f.b, true, nota);
+        return nested ? '(' + s + ')' : s;
+    }
+  }
+  function toTxt(f, nested, nota) {
+    nota = nota || 'fgph';
+    switch (f.t) {
+      case 'p': case 'q': case 'r': return f.t;
+      case 'bot': return '⊥';
+      case 'top': return '⊤';
+      case 'not': return '¬' + toTxt(f.a, true, nota);
+      case 'F': case 'G': case 'P': case 'H':
+        return MONO_TXT[nota][f.t] + toTxt(f.a, true, nota);
+      case 'U': case 'S':
+        return f.t + '(' + toTxt(f.a, false, nota) + ', ' + toTxt(f.b, false, nota) + ')';
+      default:
+        var s = toTxt(f.a, true, nota) + ' ' + OPS[f.t][1] + ' ' + toTxt(f.b, true, nota);
+        return nested ? '(' + s + ')' : s;
+    }
+  }
+
+  /* ----- разбор формулы, введённой пользователем ----- */
+  var INPUT_TOKENS = [
+    ['<->', 'iff'], ['<=>', 'iff'], ['↔', 'iff'], ['->', 'imp'], ['=>', 'imp'], ['→', 'imp'],
+    ['[]-', 'H'], ['<>-', 'P'], ['□⁻', 'H'], ['◇⁻', 'P'], ['◊⁻', 'P'], ['□-', 'H'], ['◇-', 'P'], ['◊-', 'P'],
+    ['[]', 'G'], ['<>', 'F'], ['□', 'G'], ['◇', 'F'], ['◊', 'F'],
+    ['~', 'not'], ['!', 'not'], ['¬', 'not'],
+    ['/\\', 'and'], ['&', 'and'], ['∧', 'and'], ['^', 'and'],
+    ['_|_', 'bot'], ['\\/', 'or'], ['|', 'or'], ['∨', 'or'], ['v', 'or'],
+    ['(', '('], [')', ')'], [',', ','], ['⊥', 'bot'], ['0', 'bot'], ['⊤', 'top'], ['1', 'top'],
+    ['F', 'F'], ['G', 'G'], ['P', 'P'], ['H', 'H'], ['U', 'U'], ['S', 'S'],
+    ['p', 'p'], ['q', 'q'], ['r', 'r']
+  ].sort(function (a, b) { return b[0].length - a[0].length; });
+  var MAX_INPUT_TOKENS = 400, MAX_INPUT_SIZE = 45;
+
+  // возвращает { f } или { err: код, ch, pos }
+  function parseFormula(str) {
+    var toks = [], i = 0, j;
+    while (i < str.length) {
+      if (/\s/.test(str[i])) { i++; continue; }
+      for (j = 0; j < INPUT_TOKENS.length; j++) if (str.substr(i, INPUT_TOKENS[j][0].length) === INPUT_TOKENS[j][0]) break;
+      if (j === INPUT_TOKENS.length) return { err: 'char', ch: str[i], pos: i + 1 };
+      toks.push({ k: INPUT_TOKENS[j][1], pos: i + 1, s: INPUT_TOKENS[j][0] });
+      i += INPUT_TOKENS[j][0].length;
+    }
+    if (!toks.length) return { err: 'empty' };
+    if (toks.length > MAX_INPUT_TOKENS) return { err: 'long' };
+    var k = 0;
+    function fail(code) {
+      var t = toks[k];
+      throw t ? { err: code || 'tok', ch: t.s, pos: t.pos } : { err: 'end' };
+    }
+    function unary() {
+      var t = toks[k];
+      if (!t) fail();
+      if (t.k === 'not' || MONO[t.k]) { k++; return mk(t.k, unary()); }
+      if (t.k === 'U' || t.k === 'S') {
+        var op = t.k; k++;
+        if (!toks[k] || toks[k].k !== '(') fail('binop');
+        k++;
+        var x = iff();
+        if (!toks[k] || toks[k].k !== ',') fail('binop');
+        k++;
+        var y = iff();
+        if (!toks[k]) throw { err: 'paren' };
+        if (toks[k].k !== ')') fail();
+        k++;
+        return mk(op, x, y);
+      }
+      if (t.k === '(') {
+        k++;
+        var e = iff();
+        if (!toks[k]) throw { err: 'paren' };
+        if (toks[k].k !== ')') fail();
+        k++;
+        return e;
+      }
+      if (AT[t.k]) { k++; return AT[t.k]; }
+      if (t.k === 'bot') { k++; return BOT; }
+      if (t.k === 'top') { k++; return TOP; }
+      fail();
+    }
+    function chain(next, op) {
+      var e = next();
+      while (toks[k] && toks[k].k === op) { k++; e = mk(op, e, next()); }
+      return e;
+    }
+    function conj() { return chain(unary, 'and'); }
+    function disj() { return chain(conj, 'or'); }
+    function imp() {
+      var e = disj();
+      if (toks[k] && toks[k].k === 'imp') { k++; return mk('imp', e, imp()); }
+      return e;
+    }
+    function iff() { return chain(imp, 'iff'); }
+    try {
+      var f = iff();
+      if (k < toks.length) fail(toks[k].k === ')' ? 'extra' : 'tok');
+      if (size(f) > MAX_INPUT_SIZE) return { err: 'long' };
+      return { f: f };
+    } catch (e) {
+      if (e && e.err) return e;
+      throw e;
+    }
+  }
+
+  var API = {
+    mulberry32: mulberry32, buildModel: buildModel, genModel: genModel, genFormulas: genFormulas,
+    evalF: evalF, namedMask: namedMask, toIntervals: toIntervals, parseFormula: parseFormula,
+    toTex: toTex, toTxt: toTxt, key: key, size: size, tDepth: tDepth, wellFormed: wellFormed,
+    subformulas: subformulas, atomsIn: atomsIn, bookModel: bookModel, bookFormulas: bookFormulas,
+    LEVELS: LEVELS, AT: AT, mk: mk
+  };
+  if (typeof document === 'undefined') {
+    if (typeof module !== 'undefined') module.exports = API;
+    return;
+  }
+
+  /* ================= Отрисовка ================= */
+
+  var I18N = {
+    en: {
+      title: 'Truth of Formulas in a Temporal Model',
+      lead: 'The frame is (ℝ, <): the moments are real numbers, and only some of them are named on the picture. For each formula, mark the named moments where it is true (or “in none of them”), and check it with the “Check” button below the formula, or check all of them at once. After checking you can open the breakdown: the sets of moments where the subformulas are true.',
+      variant: 'Variant', open: 'Open', newTask: 'New task', bookTask: 'Exercise 12.3',
+      level: 'Difficulty', easy: 'Easy', medium: 'Medium', hard: 'Hard',
+      untilBtn: 'Use U and S', notaLabel: 'Notation',
+      secModel: 'Model', secTask: 'Task', sets: 'Model as sets',
+      caption: 'Model ',
+      frameNote: 'The order of (ℝ, <) is dense, with no first and no last moment.',
+      setsNote: 'Named moments are shown as t₁, t₂, …; the other endpoints of the intervals are named a, b, c, … here only for reference.',
+      order: 'Order: ', momentsHead: 'At the named moments: ', nothingTrue: 'no variable is true',
+      momentHint: 'Click the name of a moment to see its future and its past.',
+      futureOf: 'Future of ', pastOf: '; past: ',
+      checkAll: 'Check all', reset: 'Clear marks',
+      customOpen: 'Enter your own formula', customLabel: 'Your formula', customAdd: 'Add', cancel: 'Cancel',
+      customHint: 'Use the buttons or type: ~ for ¬, & for ∧, | or v for ∨, -> for →, <-> for ↔, F G P H for the temporal operators (or [] <> []- <>-), U(φ, ψ) and S(φ, ψ). Without parentheses, ∧ binds tighter than ∨, then →, then ↔.',
+      customWill: 'Will be added: ', customAdded: function (i) { return 'Added as formula (' + i + ').'; },
+      errEmpty: 'Type a formula.', errLong: 'The formula is too long.',
+      errChar: function (c, p) { return 'Unexpected symbol “' + c + '” (position ' + p + ').'; },
+      errTok: function (c, p) { return 'Something is missing before “' + c + '” (position ' + p + ').'; },
+      errExtra: function (c, p) { return 'Extra “)” (position ' + p + ').'; },
+      errBinop: 'U and S are written as U(φ, ψ) and S(φ, ψ).',
+      errEnd: 'The formula ends too early.', errParen: 'A closing parenthesis is missing.',
+      errAtom: function (a, list) { return 'Variable ' + a + ' is not in this model (it has ' + list + ').'; },
+      errDup: 'This formula is already in the table.',
+      mine: 'your formula', removeAria: function (i) { return 'Remove formula ' + i; },
+      dropped: function (t) { return 'Your formula ' + t + ' was removed: the new model does not have its variables.'; },
+      formula: 'Formula', none: 'in none', noneTitle: 'in none of the named moments',
+      check: 'Check', checkAria: function (i) { return 'Check formula ' + i; },
+      cellNone: function (i) { return 'Formula ' + i + ' is true in none of the named moments'; },
+      cellMoment: function (i, w) { return 'Formula ' + i + ' is true at moment ' + w; },
+      bdIntro: 'Sets of moments where the subformulas are true:',
+      noAnswer: 'no answer', correct: 'correct', errors: function (k) { return 'errors: ' + k; },
+      breakdown: 'Breakdown', hideBreakdown: 'Hide breakdown',
+      partial: function (d, a, r) { return 'Formulas checked: ' + d + ' of ' + a + '. Without errors: ' + r + ' of ' + d + '.'; },
+      allOk: 'All marks are correct.',
+      total: function (g, t, r, n) { return 'Correct: ' + g + ' of ' + t + ' cells. Formulas without errors: ' + r + ' of ' + n + '.'; },
+      badVariant: 'Variant number: a whole number from 1 to 99999 (0 is exercise 12.3).',
+      bookNote: 'Exercise 12.3 from the problem book.',
+      lgHit: 'correct mark', lgExtra: 'extra mark: the formula is false here', lgMiss: 'missed: the formula is true here',
+      semHead: 'Semantics reminder',
+      semNote: 'Every moment has moments before and after it, and between any two moments there is a third one. So Hφ and Gφ are never true just because there is nothing to check: G⊥ and H⊥ are false everywhere. Note that φ may be true at unnamed moments only — then it is true “in none” of the named ones.',
+      ariaModel: 'Timeline. ', ariaAt: ' at ', ariaTrue: 'true: '
+    },
+    ru: {
+      title: 'Истинность формул во временной модели',
+      lead: 'Шкала — (ℝ, <): моменты это действительные числа, и на рисунке названы не все моменты. Для каждой формулы отметьте названные моменты, в которых она истинна (или вариант «ни в одном»), и проверьте её кнопкой «Проверить» под формулой или все формулы сразу. После проверки можно открыть разбор: множества моментов, где истинны подформулы.',
+      variant: 'Вариант', open: 'Открыть', newTask: 'Новое задание', bookTask: 'Упражнение 12.3',
+      level: 'Сложность', easy: 'Лёгкое', medium: 'Среднее', hard: 'Сложное',
+      untilBtn: 'Использовать U и S', notaLabel: 'Обозначения',
+      secModel: 'Модель', secTask: 'Задание', sets: 'Модель в виде множеств',
+      caption: 'Модель ',
+      frameNote: 'Порядок (ℝ, <) плотный, без первого и последнего момента.',
+      setsNote: 'Названные моменты обозначены t₁, t₂, …; остальные концы интервалов названы здесь a, b, c, … только для удобства ссылок.',
+      order: 'Порядок: ', momentsHead: 'В названных моментах: ', nothingTrue: 'ни одна переменная не истинна',
+      momentHint: 'Нажмите на имя момента, чтобы увидеть его будущее и прошлое.',
+      futureOf: 'Будущее ', pastOf: '; прошлое: ',
+      checkAll: 'Проверить все', reset: 'Сбросить отметки',
+      customOpen: 'Ввести свою формулу', customLabel: 'Своя формула', customAdd: 'Добавить', cancel: 'Отмена',
+      customHint: 'Нажимайте кнопки или печатайте: ~ для ¬, & для ∧, | или v для ∨, -> для →, <-> для ↔, F G P H для временных операторов (или [] <> []- <>-), U(φ, ψ) и S(φ, ψ). Без скобок ∧ связывает сильнее ∨, затем →, затем ↔.',
+      customWill: 'Будет добавлено: ', customAdded: function (i) { return 'Добавлено как формула (' + i + ').'; },
+      errEmpty: 'Введите формулу.', errLong: 'Слишком длинная формула.',
+      errChar: function (c, p) { return 'Непонятный символ «' + c + '» (позиция ' + p + ').'; },
+      errTok: function (c, p) { return 'Перед «' + c + '» чего-то не хватает (позиция ' + p + ').'; },
+      errExtra: function (c, p) { return 'Лишняя «)» (позиция ' + p + ').'; },
+      errBinop: 'U и S записываются как U(φ, ψ) и S(φ, ψ).',
+      errEnd: 'Формула обрывается.', errParen: 'Не хватает закрывающей скобки.',
+      errAtom: function (a, list) { return 'Переменной ' + a + ' нет в этой модели (есть ' + list + ').'; },
+      errDup: 'Эта формула уже есть в таблице.',
+      mine: 'своя формула', removeAria: function (i) { return 'Удалить формулу ' + i; },
+      dropped: function (t) { return 'Своя формула ' + t + ' удалена: в новой модели нет её переменных.'; },
+      formula: 'Формула', none: 'ни в одном', noneTitle: 'ни в одном из названных моментов',
+      check: 'Проверить', checkAria: function (i) { return 'Проверить формулу ' + i; },
+      cellNone: function (i) { return 'Формула ' + i + ' не истинна ни в одном из названных моментов'; },
+      cellMoment: function (i, w) { return 'Формула ' + i + ' истинна в момент ' + w; },
+      bdIntro: 'Множества моментов, где истинны подформулы:',
+      noAnswer: 'нет ответа', correct: 'верно', errors: function (k) { return 'ошибок: ' + k; },
+      breakdown: 'Разбор', hideBreakdown: 'Скрыть разбор',
+      partial: function (d, a, r) { return 'Проверено формул: ' + d + ' из ' + a + '. Без ошибок: ' + r + ' из ' + d + '.'; },
+      allOk: 'Все отметки верны.',
+      total: function (g, t, r, n) { return 'Верно: ' + g + ' из ' + t + ' клеток. Формулы без ошибок: ' + r + ' из ' + n + '.'; },
+      badVariant: 'Номер варианта: целое число от 1 до 99999 (0 — упражнение 12.3).',
+      bookNote: 'Упражнение 12.3 из задачника.',
+      lgHit: 'верная отметка', lgExtra: 'лишняя отметка: формула здесь ложна', lgMiss: 'пропущено: формула здесь истинна',
+      semHead: 'Напоминание о семантике',
+      semNote: 'У каждого момента есть моменты до и после него, а между любыми двумя моментами есть третий. Поэтому Hφ и Gφ никогда не истинны «просто потому, что проверять нечего»: G⊥ и H⊥ ложны везде. Формула может быть истинна только в неназванных моментах — тогда в названных она не истинна «ни в одном».',
+      ariaModel: 'Временная шкала. ', ariaAt: ' в ', ariaTrue: 'истинны: '
+    }
+  };
+
+  var lang = 'en';
+  var level = 'medium';
+  var until = false;
+  var nota = 'fgph';
+  function T(k) {
+    var v = I18N[lang][k];
+    return typeof v === 'function' ? v.apply(null, Array.prototype.slice.call(arguments, 1)) : v;
+  }
+  function initialLang() {
+    var mm = /lang=(en|ru)/.exec(location.hash || '');
+    if (mm) return mm[1];
+    try {
+      var l = localStorage.getItem('temporal-lang');
+      if (l === 'en' || l === 'ru') return l;
+    } catch (e) { /* хранилище недоступно */ }
+    return 'en';
+  }
+  function initialLevel() {
+    var h = location.hash || '';
+    var mm = /d=(easy|medium|hard)/.exec(h);
+    if (mm) return mm[1];
+    if (/v=\d/.test(h)) return 'medium';
+    try {
+      var l = localStorage.getItem('temporal-level');
+      if (l === 'easy' || l === 'medium' || l === 'hard') return l;
+    } catch (e) { /* хранилище недоступно */ }
+    return 'medium';
+  }
+  function initialUntil() {
+    var h = location.hash || '';
+    if (/u=1/.test(h)) return true;
+    if (/v=\d/.test(h)) return false;
+    try { return localStorage.getItem('temporal-until') === '1'; } catch (e) { return false; }
+  }
+  function initialNota() {
+    var mm = /n=(fgph|box)/.exec(location.hash || '');
+    if (mm) return mm[1];
+    try {
+      var n = localStorage.getItem('temporal-nota');
+      if (n === 'fgph' || n === 'box') return n;
+    } catch (e) { /* хранилище недоступно */ }
+    return 'fgph';
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = T('title');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
+    Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-level]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-level') === level ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nota]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-nota') === nota ? 'true' : 'false');
+    });
+    document.getElementById('until').setAttribute('aria-pressed', until ? 'true' : 'false');
+  }
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var mathOn = !!window.__mjReady;
+
+  var state = { seed: 0, model: null, formulas: [], truth: [], marks: [], checked: [], open: [], nGen: 0 };
+  var custom = [];
+
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS(SVGNS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function fx(v) { return (Math.round(v * 10) / 10).toString(); }
+  function htmlEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function italicLetters(s) { return htmlEsc(s).replace(/\b([pqrtabcdefgh])\b/g, '<i>$1</i>'); }
+
+  // ----- имена точек -----
+  var AUX = 'abcdefgh';
+  function ptTex(pos) {
+    var m = state.model, k = m.bp.indexOf(pos), l = m.lab[k];
+    return l.kind === 't' ? 't_{' + (m.base + l.i) + '}' : AUX[l.i];
+  }
+  function ptTxt(pos) {
+    var m = state.model, k = m.bp.indexOf(pos), l = m.lab[k];
+    return l.kind === 't' ? 't' + (m.base + l.i) : AUX[l.i];
+  }
+  function ptHtml(pos) {
+    var m = state.model, k = m.bp.indexOf(pos), l = m.lab[k];
+    return l.kind === 't' ? '<i>t</i><sub>' + (m.base + l.i) + '</sub>' : '<i>' + AUX[l.i] + '</i>';
+  }
+  function momentTex(i) { return 't_{' + (state.model.base + i) + '}'; }
+  function momentTxt(i) { return 't' + (state.model.base + i); }
+  function momentHtml(i) { return '<i>t</i><sub>' + (state.model.base + i) + '</sub>'; }
+
+  // ----- множества моментов в виде интервалов -----
+  function ivTex(iv) {
+    if (iv.a === iv.b) return '\\{' + ptTex(iv.a) + '\\}';
+    var l = iv.a === -Infinity ? '(-\\infty' : (iv.ao ? '(' : '[') + ptTex(iv.a);
+    var r = iv.b === Infinity ? '+\\infty)' : ptTex(iv.b) + (iv.bo ? ')' : ']');
+    return l + ', ' + r;
+  }
+  function ivHtml(iv) {
+    if (iv.a === iv.b) return '{' + ptHtml(iv.a) + '}';
+    var l = iv.a === -Infinity ? '(−∞' : (iv.ao ? '(' : '[') + ptHtml(iv.a);
+    var r = iv.b === Infinity ? '+∞)' : ptHtml(iv.b) + (iv.bo ? ')' : ']');
+    return l + ', ' + r;
+  }
+  function ivTxt(iv) {
+    if (iv.a === iv.b) return '{' + ptTxt(iv.a) + '}';
+    var l = iv.a === -Infinity ? '(-inf' : (iv.ao ? '(' : '[') + ptTxt(iv.a);
+    var r = iv.b === Infinity ? '+inf)' : ptTxt(iv.b) + (iv.bo ? ')' : ']');
+    return l + ', ' + r;
+  }
+  function isAll(ivs) { return ivs.length === 1 && ivs[0].a === -Infinity && ivs[0].b === Infinity; }
+  function setTex(cells) {
+    var ivs = toIntervals(cells, state.model);
+    if (!ivs.length) return '\\varnothing';
+    if (isAll(ivs)) return '\\mathbb{R}';
+    return ivs.map(ivTex).join(' \\cup ');
+  }
+  function setHtml(cells) {
+    var ivs = toIntervals(cells, state.model);
+    if (!ivs.length) return '∅';
+    if (isAll(ivs)) return 'ℝ';
+    return ivs.map(ivHtml).join(' ∪ ');
+  }
+  function setTxt(cells) {
+    var ivs = toIntervals(cells, state.model);
+    if (!ivs.length) return '∅';
+    if (isAll(ivs)) return 'R';
+    return ivs.map(ivTxt).join(' ∪ ');
+  }
+
+  // Формула в HTML: MathJax (если загрузился) или запасной текст
+  function mathSpan(tex, fallbackHtml, label) {
+    var span = document.createElement('span');
+    span.className = 'm';
+    if (mathOn) {
+      try {
+        var svg = MathJax.tex2svg(tex, { display: false }).querySelector('svg');
+        if (svg) {
+          svg.setAttribute('aria-hidden', 'true');
+          svg.removeAttribute('role');
+          span.appendChild(svg);
+          span.setAttribute('role', 'img');
+          span.setAttribute('aria-label', label);
+          return span;
+        }
+      } catch (e) { /* запасной вариант ниже */ }
+    }
+    span.classList.add('m-fallback');
+    span.innerHTML = fallbackHtml;
+    return span;
+  }
+
+  // Подпись внутри SVG-рисунка
+  function svgLabel(tex, plain, sub, fs) {
+    if (mathOn) {
+      try {
+        var s = MathJax.tex2svg(tex, { display: false }).querySelector('svg');
+        var vb = s.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);
+        var w = vb[2] / 1000 * fs, h = vb[3] / 1000 * fs;
+        s.removeAttribute('style');
+        s.removeAttribute('role');
+        s.setAttribute('width', fx(w));
+        s.setAttribute('height', fx(h));
+        s.setAttribute('overflow', 'visible');
+        s.setAttribute('aria-hidden', 'true');
+        return { el: s, w: w, h: h, place: function (cx, cy) { s.setAttribute('x', fx(cx - w / 2)); s.setAttribute('y', fx(cy - h / 2)); } };
+      } catch (e) { /* запасной вариант ниже */ }
+    }
+    var t = svgEl('text', { 'class': 'lbl-text', 'font-size': fs, 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+    var w2;
+    if (sub) {
+      var a = svgEl('tspan'); a.textContent = plain;
+      var b = svgEl('tspan', { 'font-size': fx(fs * 0.7), 'font-style': 'normal', dy: fx(fs * 0.28) }); b.textContent = sub;
+      t.appendChild(a); t.appendChild(b);
+      w2 = fs * (0.6 * plain.length + 0.4 * sub.length);
+    } else {
+      t.textContent = plain;
+      w2 = fs * 0.48 * plain.length;
+    }
+    return { el: t, w: w2, h: fs, place: function (cx, cy) { t.setAttribute('x', fx(cx)); t.setAttribute('y', fx(cy)); } };
+  }
+
+  /* ----- рисунок шкалы ----- */
+  var GEO = { W: 640, left: 70, right: 570, axis: 0, barGap: 26, barFirst: 34 };
+  function xs(pos) {
+    var m = state.model, lo = m.bp[0], hi = m.bp[m.bp.length - 1];
+    if (hi === lo) return (GEO.left + GEO.right) / 2;
+    return GEO.left + (pos - lo) / (hi - lo) * (GEO.right - GEO.left);
+  }
+
+  var selMoment = -1;   // выбранный названный момент (индекс) или -1
+
+  function drawModel() {
+    var m = state.model, svg = document.getElementById('line');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var nAt = m.atoms.length;
+    var topY = -(GEO.barFirst + GEO.barGap * (nAt - 1)) - 18;
+    var axisY = 0, labY = 26;
+
+    var defs = svgEl('defs');
+    ['end', 'start'].forEach(function (kind) {
+      var mk2 = svgEl('marker', {
+        id: 'tl-ah-' + kind, viewBox: '-6 -5 11 10', refX: 0, refY: 0,
+        markerWidth: 11, markerHeight: 10, markerUnits: 'userSpaceOnUse',
+        orient: kind === 'end' ? 'auto' : 'auto-start-reverse', overflow: 'visible'
+      });
+      mk2.appendChild(svgEl('path', { d: 'M4,0 L-5.2,-3.7 L-2.8,0 L-5.2,3.7 Z', 'class': 'ah' }));
+      defs.appendChild(mk2);
+    });
+    nAt > 0 && m.atoms.forEach(function (a, idx) {
+      ['end', 'start'].forEach(function (kind) {
+        var mk3 = svgEl('marker', {
+          id: 'tl-bar-' + idx + '-' + kind, viewBox: '-6 -5 11 10', refX: 0, refY: 0,
+          markerWidth: 11, markerHeight: 10, markerUnits: 'userSpaceOnUse',
+          orient: kind === 'end' ? 'auto' : 'auto-start-reverse', overflow: 'visible'
+        });
+        mk3.appendChild(svgEl('path', { d: 'M4,0 L-5.2,-3.7 L-2.8,0 L-5.2,3.7 Z', 'class': 'dot' + idx }));
+        defs.appendChild(mk3);
+      });
+    });
+    svg.appendChild(defs);
+
+    var gS = svgEl('g'), gG = svgEl('g'), gA = svgEl('g'), gB = svgEl('g'), gL = svgEl('g');
+    svg.appendChild(gS); svg.appendChild(gG); svg.appendChild(gA); svg.appendChild(gB); svg.appendChild(gL);
+
+    // затенение будущего и прошлого выбранного момента
+    if (selMoment >= 0) {
+      var sx = xs(m.named[selMoment]);
+      gS.appendChild(svgEl('rect', { x: fx(sx), y: fx(topY), width: fx(GEO.W - 10 - sx), height: fx(axisY + 8 - topY), 'class': 'shade-f' }));
+      gS.appendChild(svgEl('rect', { x: 10, y: fx(topY), width: fx(sx - 10), height: fx(axisY + 8 - topY), 'class': 'shade-p' }));
+    }
+
+    // пунктирные направляющие в точках сетки
+    m.bp.forEach(function (pos) {
+      gG.appendChild(svgEl('line', { x1: fx(xs(pos)), y1: fx(topY + 6), x2: fx(xs(pos)), y2: fx(axisY - 2), 'class': 'guide' }));
+    });
+
+    // ось
+    gA.appendChild(svgEl('line', {
+      x1: 12, y1: fx(axisY), x2: fx(GEO.W - 12), y2: fx(axisY), 'class': 'axis',
+      'marker-end': 'url(#tl-ah-end)', 'marker-start': 'url(#tl-ah-start)'
+    }));
+    m.bp.forEach(function (pos) {
+      gA.appendChild(svgEl('line', { x1: fx(xs(pos)), y1: fx(axisY - 5), x2: fx(xs(pos)), y2: fx(axisY + 5), 'class': 'tick' }));
+    });
+
+    // оценки переменных: полосы над осью
+    m.atoms.forEach(function (a, idx) {
+      var y = axisY - GEO.barFirst - GEO.barGap * idx;
+      var widest = null, wmax = -1;
+      m.sets[a].forEach(function (iv) {
+        var x1 = iv.a === -Infinity ? 16 : xs(iv.a);
+        var x2 = iv.b === Infinity ? GEO.W - 16 : xs(iv.b);
+        var attrs = { x1: fx(x1), y1: fx(y), x2: fx(x2), y2: fx(y), 'class': 'bar bar' + idx };
+        if (iv.a === -Infinity) attrs['marker-start'] = 'url(#tl-bar-' + idx + '-start)';
+        if (iv.b === Infinity) attrs['marker-end'] = 'url(#tl-bar-' + idx + '-end)';
+        if (iv.a !== iv.b) gB.appendChild(svgEl('line', attrs));
+        if (isFinite(iv.a)) gB.appendChild(svgEl('circle', { cx: fx(xs(iv.a)), cy: fx(y), r: 3.6, 'class': 'dot' + idx + (iv.ao ? ' hollow' : '') }));
+        if (isFinite(iv.b) && iv.b !== iv.a) gB.appendChild(svgEl('circle', { cx: fx(xs(iv.b)), cy: fx(y), r: 3.6, 'class': 'dot' + idx + (iv.bo ? ' hollow' : '') }));
+        if (x2 - x1 > wmax) { wmax = x2 - x1; widest = { x: (x1 + x2) / 2, y: y }; }
+      });
+      if (widest) {
+        var lb = svgLabel(a, a, null, 18);
+        lb.place(widest.x, widest.y - 13);
+        gL.appendChild(lb.el);
+      }
+    });
+
+    // имена точек под осью
+    m.bp.forEach(function (pos, k) {
+      var l = m.lab[k], x = xs(pos);
+      if (l.kind === 't') {
+        var wl = svgLabel(momentTex(l.i), 't', String(m.base + l.i), 19);
+        wl.place(x, labY);
+        var g = svgEl('g', { 'class': 'mname', 'data-i': l.i, role: 'button', tabindex: 0 });
+        g.appendChild(svgEl('rect', { 'class': 'hit', x: fx(x - wl.w / 2 - 6), y: fx(labY - wl.h / 2 - 5), width: fx(wl.w + 12), height: fx(wl.h + 10), rx: 7 }));
+        g.appendChild(wl.el);
+        gL.appendChild(g);
+      } else {
+        var al = svgLabel(AUX[l.i], AUX[l.i], null, 15);
+        al.place(x, labY - 2);
+        var ag = svgEl('g', { 'class': 'aux' });
+        ag.appendChild(al.el);
+        gL.appendChild(ag);
+      }
+    });
+
+    svg.setAttribute('viewBox', [0, fx(topY - 10), GEO.W, fx(labY + 24 - topY + 10)].join(' '));
+    svg.setAttribute('style', 'max-width:' + GEO.W + 'px');
+
+    // текстовое описание для экранных читалок
+    var parts = m.named.map(function (pos, i) {
+      var at = m.atoms.filter(function (a) { return m.cells[a][m.namedCell[i]]; });
+      return momentTxt(i) + ': ' + (at.length ? T('ariaTrue') + at.join(', ') : T('nothingTrue'));
+    });
+    svg.setAttribute('aria-label', T('ariaModel') + parts.join('. ') + '.');
+    applySel();
+  }
+
+  function applySel() {
+    var m = state.model, svg = document.getElementById('line');
+    Array.prototype.forEach.call(svg.querySelectorAll('.mname'), function (g) {
+      var i = +g.getAttribute('data-i');
+      g.classList.toggle('sel', i === selMoment);
+      g.setAttribute('aria-pressed', i === selMoment ? 'true' : 'false');
+      g.setAttribute('aria-label', momentTxt(i));
+    });
+    var note = document.getElementById('reach-note');
+    note.innerHTML = '';
+    note.classList.toggle('hint-on', selMoment < 0);
+    if (selMoment < 0) { note.textContent = T('momentHint'); return; }
+    var pos = m.named[selMoment];
+    note.appendChild(document.createTextNode(T('futureOf')));
+    note.appendChild(mathSpan(momentTex(selMoment), momentHtml(selMoment), momentTxt(selMoment)));
+    note.appendChild(document.createTextNode(': '));
+    note.appendChild(mathSpan('(' + ptTex(pos) + ', +\\infty)', '(' + ptHtml(pos) + ', +∞)', '(' + ptTxt(pos) + ', +inf)'));
+    note.appendChild(document.createTextNode(T('pastOf')));
+    note.appendChild(mathSpan('(-\\infty, ' + ptTex(pos) + ')', '(−∞, ' + ptHtml(pos) + ')', '(-inf, ' + ptTxt(pos) + ')'));
+  }
+  function toggleMoment(i) {
+    selMoment = selMoment === i ? -1 : i;
+    drawModel();
+  }
+  (function () {
+    var svg = document.getElementById('line');
+    svg.addEventListener('click', function (e) {
+      var g = e.target.closest ? e.target.closest('.mname') : null;
+      if (g) toggleMoment(+g.getAttribute('data-i'));
+      else if (selMoment >= 0) { selMoment = -1; drawModel(); }
+    });
+    svg.addEventListener('keydown', function (e) {
+      var g = e.target.closest ? e.target.closest('.mname') : null;
+      if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleMoment(+g.getAttribute('data-i')); }
+      else if (e.key === 'Escape' && selMoment >= 0) { selMoment = -1; drawModel(); }
+    });
+  })();
+
+  function renderModelText() {
+    var m = state.model;
+    var cap = document.getElementById('caption');
+    cap.innerHTML = '';
+    cap.appendChild(document.createTextNode(T('caption')));
+    cap.appendChild(mathSpan('M = \\langle \\mathbb{R}, <, V\\rangle', '<i>M</i> = ⟨ℝ, &lt;, <i>V</i>⟩', 'M = <R, <, V>'));
+    var fn = document.createElement('span'); fn.className = 'framenote';
+    fn.textContent = state.seed === 0 ? T('bookNote') + ' ' + T('frameNote') : T('frameNote');
+    cap.appendChild(fn);
+
+    var ul = document.getElementById('sets');
+    ul.innerHTML = '';
+
+    var liW = document.createElement('li');
+    liW.appendChild(mathSpan('W = \\mathbb{R}', '<i>W</i> = ℝ', 'W = R'));
+    ul.appendChild(liW);
+
+    m.atoms.forEach(function (a) {
+      var li = document.createElement('li');
+      li.appendChild(mathSpan('V(' + a + ') = ' + setTex(m.cells[a]),
+        '<i>V</i>(<i>' + a + '</i>) = ' + setHtml(m.cells[a]),
+        'V(' + a + ') = ' + setTxt(m.cells[a])));
+      ul.appendChild(li);
+    });
+
+    // порядок всех отмеченных точек
+    var liO = document.createElement('li');
+    liO.appendChild(document.createTextNode(T('order')));
+    liO.appendChild(mathSpan(m.bp.map(ptTex).join(' < '), m.bp.map(ptHtml).join(' &lt; '), m.bp.map(ptTxt).join(' < ')));
+    ul.appendChild(liO);
+
+    // что истинно в названных моментах
+    m.named.forEach(function (pos, i) {
+      var at = m.atoms.filter(function (a) { return m.cells[a][m.namedCell[i]]; });
+      var li = document.createElement('li');
+      li.appendChild(mathSpan(momentTex(i), momentHtml(i), momentTxt(i)));
+      li.appendChild(document.createTextNode(': '));
+      if (at.length) li.appendChild(mathSpan(at.join(', '), at.map(function (a) { return '<i>' + a + '</i>'; }).join(', '), at.join(', ')));
+      else li.appendChild(document.createTextNode(T('nothingTrue')));
+      ul.appendChild(li);
+    });
+
+    var sem = document.getElementById('sem');
+    sem.innerHTML = '';
+    var rows = [
+      ["M, t \\models " + MONO_TEX[nota].F + "\\varphi \\iff \\exists t'\\,(t < t' \\wedge M, t' \\models \\varphi)",
+        '<i>M</i>, <i>t</i> ⊨ ' + MONO_TXT[nota].F + 'φ ⇔ ∃<i>t′</i> (<i>t</i> &lt; <i>t′</i> ∧ <i>M</i>, <i>t′</i> ⊨ φ)'],
+      ["M, t \\models " + MONO_TEX[nota].G + "\\varphi \\iff \\forall t'\\,(t < t' \\Rightarrow M, t' \\models \\varphi)",
+        '<i>M</i>, <i>t</i> ⊨ ' + MONO_TXT[nota].G + 'φ ⇔ ∀<i>t′</i> (<i>t</i> &lt; <i>t′</i> ⇒ <i>M</i>, <i>t′</i> ⊨ φ)'],
+      ["M, t \\models " + MONO_TEX[nota].P + "\\varphi \\iff \\exists t'\\,(t' < t \\wedge M, t' \\models \\varphi)",
+        '<i>M</i>, <i>t</i> ⊨ ' + MONO_TXT[nota].P + 'φ ⇔ ∃<i>t′</i> (<i>t′</i> &lt; <i>t</i> ∧ <i>M</i>, <i>t′</i> ⊨ φ)'],
+      ["M, t \\models " + MONO_TEX[nota].H + "\\varphi \\iff \\forall t'\\,(t' < t \\Rightarrow M, t' \\models \\varphi)",
+        '<i>M</i>, <i>t</i> ⊨ ' + MONO_TXT[nota].H + 'φ ⇔ ∀<i>t′</i> (<i>t′</i> &lt; <i>t</i> ⇒ <i>M</i>, <i>t′</i> ⊨ φ)']
+    ];
+    if (until || state.formulas.some(function (f) { return hasOp(f, ['U', 'S']); })) {
+      rows.push([
+        "M, t \\models U(\\varphi, \\psi) \\iff \\exists t'\\,\\bigl(t < t' \\wedge M, t' \\models \\varphi \\wedge \\forall t''(t < t'' < t' \\Rightarrow M, t'' \\models \\psi)\\bigr)",
+        '<i>M</i>, <i>t</i> ⊨ U(φ, ψ) ⇔ ∃<i>t′</i> (<i>t</i> &lt; <i>t′</i> ∧ <i>M</i>, <i>t′</i> ⊨ φ ∧ ∀<i>t″</i> (<i>t</i> &lt; <i>t″</i> &lt; <i>t′</i> ⇒ <i>M</i>, <i>t″</i> ⊨ ψ))']);
+      rows.push([
+        "M, t \\models S(\\varphi, \\psi) \\iff \\exists t'\\,\\bigl(t' < t \\wedge M, t' \\models \\varphi \\wedge \\forall t''(t' < t'' < t \\Rightarrow M, t'' \\models \\psi)\\bigr)",
+        '<i>M</i>, <i>t</i> ⊨ S(φ, ψ) ⇔ ∃<i>t′</i> (<i>t′</i> &lt; <i>t</i> ∧ <i>M</i>, <i>t′</i> ⊨ φ ∧ ∀<i>t″</i> (<i>t′</i> &lt; <i>t″</i> &lt; <i>t</i> ⇒ <i>M</i>, <i>t″</i> ⊨ ψ))']);
+    }
+    rows.forEach(function (row) {
+      var li = document.createElement('li');
+      li.appendChild(mathSpan(row[0], row[1], row[1].replace(/<[^>]+>/g, '')));
+      sem.appendChild(li);
+    });
+  }
+
+  var ICONS = '<svg class="i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<svg class="i-cross" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+  function renderTable() {
+    var m = state.model, n = m.named.length;
+    var thead = document.querySelector('#grid thead'), tbody = document.querySelector('#grid tbody');
+    thead.innerHTML = ''; tbody.innerHTML = '';
+    document.getElementById('grid').style.setProperty('--cols', String(n + 1));
+
+    var hr = document.createElement('tr');
+    var th0 = document.createElement('th'); th0.className = 'fcol'; th0.scope = 'col'; th0.textContent = T('formula');
+    hr.appendChild(th0);
+    for (var w = 0; w < n; w++) {
+      var th = document.createElement('th'); th.scope = 'col';
+      th.appendChild(mathSpan(momentTex(w), momentHtml(w), momentTxt(w)));
+      hr.appendChild(th);
+    }
+    var thN = document.createElement('th'); thN.scope = 'col'; thN.className = 'nonecol';
+    var nh = document.createElement('span'); nh.className = 'nonehead'; nh.textContent = T('none');
+    thN.appendChild(nh);
+    thN.title = T('noneTitle');
+    hr.appendChild(thN);
+    thead.appendChild(hr);
+
+    state.formulas.forEach(function (f, fi) {
+      var tr = document.createElement('tr');
+      var td = document.createElement('td'); td.className = 'fcol';
+      var head = document.createElement('div'); head.className = 'fhead';
+      var num = document.createElement('span'); num.className = 'num'; num.textContent = '(' + (fi + 1) + ')';
+      var fs = document.createElement('span'); fs.className = 'formula';
+      fs.appendChild(mathSpan(toTex(f, false, nota), italicLetters(toTxt(f, false, nota)), toTxt(f, false, nota)));
+      head.appendChild(num); head.appendChild(fs);
+      if (fi >= state.nGen) {
+        var mine = document.createElement('span'); mine.className = 'mine'; mine.textContent = T('mine');
+        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×';
+        rm.setAttribute('aria-label', T('removeAria', fi + 1)); rm.title = T('removeAria', fi + 1);
+        rm.addEventListener('click', function () { removeFormula(fi); });
+        head.appendChild(mine); head.appendChild(rm);
+      }
+      td.appendChild(head);
+
+      var st = document.createElement('div'); st.className = 'rowstatus';
+      var chk = document.createElement('button'); chk.type = 'button'; chk.className = 'btn sm rowcheck';
+      chk.textContent = T('check');
+      chk.setAttribute('aria-label', T('checkAria', fi + 1));
+      chk.addEventListener('click', function () {
+        state.checked[fi] = true;
+        renderResults();
+      });
+      var res = document.createElement('span'); res.className = 'res';
+      var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'linkbtn';
+      tg.setAttribute('aria-controls', 'bd-' + fi);
+      tg.addEventListener('click', function () {
+        state.open[fi] = !state.open[fi];
+        renderResults();
+      });
+      st.appendChild(chk); st.appendChild(res); st.appendChild(tg);
+      td.appendChild(st);
+      tr.appendChild(td);
+
+      // столбцы 0..n-1: названные моменты, столбец n: «ни в одном»
+      var inputs = [];
+      for (var c2 = 0; c2 <= n; c2++) {
+        (function (c) {
+          var cell = document.createElement('td');
+          if (c === n) cell.className = 'nonecol';
+          var lab = document.createElement('label'); lab.className = 'cell';
+          var inp = document.createElement('input'); inp.type = 'checkbox';
+          inp.checked = state.marks[fi][c];
+          inp.setAttribute('aria-label', c === n ? T('cellNone', fi + 1) : T('cellMoment', fi + 1, momentTxt(c)));
+          inp.addEventListener('change', function () {
+            state.marks[fi][c] = inp.checked;
+            if (inp.checked) {
+              for (var o = 0; o <= n; o++) {
+                if (o === c || (c < n && o < n)) continue;
+                state.marks[fi][o] = false;
+                inputs[o].checked = false;
+              }
+            }
+            if (state.checked[fi]) {
+              state.checked[fi] = false;
+              state.open[fi] = false;
+              renderResults();
+            }
+          });
+          var box = document.createElement('span'); box.className = 'box'; box.innerHTML = ICONS;
+          lab.appendChild(inp); lab.appendChild(box);
+          cell.appendChild(lab);
+          tr.appendChild(cell);
+          inputs.push(inp);
+        })(c2);
+      }
+      tbody.appendChild(tr);
+
+      var bd = document.createElement('tr'); bd.className = 'bd'; bd.id = 'bd-' + fi; bd.hidden = true;
+      var bdc = document.createElement('td'); bdc.colSpan = n + 2;
+      var intro = document.createElement('p'); intro.className = 'bd-intro'; intro.textContent = T('bdIntro');
+      var ul = document.createElement('ul'); ul.className = 'bd-list';
+      subformulas(f).forEach(function (g) {
+        var v = evalF(g, m);
+        var li = document.createElement('li');
+        li.appendChild(mathSpan('\\|' + toTex(g, false, nota) + '\\| = ' + setTex(v),
+          '‖' + italicLetters(toTxt(g, false, nota)) + '‖ = ' + setHtml(v),
+          '||' + toTxt(g, false, nota) + '|| = ' + setTxt(v)));
+        ul.appendChild(li);
+      });
+      bdc.appendChild(intro); bdc.appendChild(ul);
+      bd.appendChild(bdc);
+      tbody.appendChild(bd);
+    });
+  }
+
+  // истинностное значение клетки: моменты 0..n-1, столбец n означает «ни в одном»
+  function cellTruth(fi, c) {
+    var n = state.model.named.length;
+    return c < n ? !!(state.truth[fi] >> c & 1) : state.truth[fi] === 0;
+  }
+
+  function renderResults() {
+    var n = state.model.named.length;
+    var rows = document.querySelectorAll('#grid tbody tr:not(.bd)');
+    state.formulas.forEach(function (f, fi) {
+      var tr = rows[fi];
+      var labels = tr.querySelectorAll('label.cell');
+      var st = tr.querySelector('.rowstatus'), res = st.querySelector('.res'), tg = st.querySelector('.linkbtn');
+      var chk = st.querySelector('.rowcheck');
+      var bd = document.getElementById('bd-' + fi);
+      var done = state.checked[fi];
+      var errs = 0;
+      for (var c = 0; c <= n; c++) {
+        var lab = labels[c];
+        lab.classList.remove('r-hit', 'r-extra', 'r-miss');
+        if (!done) continue;
+        var t = cellTruth(fi, c), mk2 = state.marks[fi][c];
+        if (t && mk2) lab.classList.add('r-hit');
+        else if (!t && mk2) { lab.classList.add('r-extra'); errs++; }
+        else if (t && !mk2) { lab.classList.add('r-miss'); errs++; }
+      }
+      chk.hidden = done;
+      res.hidden = !done;
+      tg.hidden = !done;
+      if (done) {
+        var answered = state.marks[fi].some(function (x) { return x; });
+        res.textContent = !answered ? T('noAnswer') : errs === 0 ? T('correct') : T('errors', errs);
+        res.className = 'res ' + (answered && errs === 0 ? 'ok' : 'bad');
+        tg.textContent = state.open[fi] ? T('hideBreakdown') : T('breakdown');
+        tg.setAttribute('aria-expanded', state.open[fi] ? 'true' : 'false');
+      }
+      bd.hidden = !(done && state.open[fi]);
+    });
+    document.getElementById('legend').hidden = !state.checked.some(Boolean);
+    renderSummary();
+  }
+
+  function score() {
+    var n = state.model.named.length, good = 0, total = 0, rowsOk = 0;
+    state.formulas.forEach(function (f, fi) {
+      if (!state.checked[fi]) return;
+      var ok = true;
+      for (var c = 0; c <= n; c++) {
+        total++;
+        if (cellTruth(fi, c) === state.marks[fi][c]) good++; else ok = false;
+      }
+      if (ok) rowsOk++;
+    });
+    return { good: good, total: total, rowsOk: rowsOk };
+  }
+
+  function renderSummary() {
+    var p = document.getElementById('summary');
+    var done = state.checked.filter(Boolean).length, all = state.formulas.length;
+    if (!done) { p.textContent = ''; return; }
+    var s = score();
+    if (done < all) p.textContent = T('partial', done, all, s.rowsOk);
+    else if (s.good === s.total) p.innerHTML = '<span class="ok">' + T('allOk') + '</span>';
+    else p.textContent = T('total', s.good, s.total, s.rowsOk, state.formulas.length);
+  }
+
+  function renderAll() {
+    drawModel();
+    renderModelText();
+    renderTable();
+    renderResults();
+    document.getElementById('variant').value = String(state.seed);
+  }
+
+  /* ================= Управление ================= */
+
+  function persist(seed) {
+    try { localStorage.setItem('temporal-variant', String(seed)); } catch (e) { /* хранилище недоступно */ }
+    try {
+      ownHash = '#v=' + seed +
+        (level === 'medium' ? '' : '&d=' + level) +
+        (until ? '&u=1' : '') +
+        (nota === 'fgph' ? '' : '&n=' + nota) +
+        (lang === 'en' ? '' : '&lang=' + lang);
+      history.replaceState(null, '', '#v=' + seed +
+        (level === 'medium' ? '' : '&d=' + level) +
+        (until ? '&u=1' : '') +
+        (nota === 'fgph' ? '' : '&n=' + nota) +
+        (lang === 'en' ? '' : '&lang=' + lang));
+    } catch (e) { /* адрес не меняется */ }
+  }
+  function randomSeed(except) {
+    var s;
+    do { s = 1 + Math.floor(Math.random() * 99999); } while (s === except);
+    return s;
+  }
+  function initialSeed() {
+    var mm = /v=(\d{1,5})/.exec(location.hash || '');
+    if (mm) return +mm[1];
+    try {
+      var s = parseInt(localStorage.getItem('temporal-variant'), 10);
+      if (s >= 0 && s <= 99999) return s;
+    } catch (e) { /* хранилище недоступно */ }
+    return randomSeed();
+  }
+
+  function load(seed) {
+    state.seed = seed;
+    if (seed === 0) {
+      state.model = bookModel();
+      state.formulas = bookFormulas();
+    } else {
+      var rng = mulberry32((seed ^ 0x9E3779B9) >>> 0);
+      state.model = genModel(rng, level);
+      state.formulas = genFormulas(state.model, rng, level, until);
+    }
+    state.nGen = state.formulas.length;
+    selMoment = -1;
+    var names = state.model.atoms, dropped = [];
+    custom = custom.filter(function (f) {
+      var fits = Object.keys(atomsIn(f, {})).every(function (a) { return names.indexOf(a) >= 0; });
+      if (!fits) dropped.push(toTxt(f, false, nota));
+      return fits;
+    });
+    state.formulas = state.formulas.concat(custom);
+    state.truth = state.formulas.map(function (f) { return namedMask(evalF(f, state.model), state.model); });
+    state.marks = state.formulas.map(function () {
+      var a = [];
+      for (var i = 0; i <= state.model.named.length; i++) a.push(false);
+      return a;
+    });
+    state.open = state.formulas.map(function () { return false; });
+    state.checked = state.formulas.map(function () { return false; });
+    document.getElementById('variant-msg').textContent = '';
+    persist(seed);
+    renderAll();
+    renderPalette();
+    var pv = document.getElementById('custom-preview');
+    pv.textContent = dropped.length ? dropped.map(function (t) { return T('dropped', t); }).join(' ') : '';
+    if (!dropped.length) updatePreview();
+  }
+
+  // ----- свои формулы -----
+  function addFormula(f) {
+    custom.push(f);
+    state.formulas.push(f);
+    state.truth.push(namedMask(evalF(f, state.model), state.model));
+    var row = [];
+    for (var i = 0; i <= state.model.named.length; i++) row.push(false);
+    state.marks.push(row);
+    state.open.push(false);
+    state.checked.push(false);
+    renderTable();
+    renderResults();
+    renderModelText();
+  }
+  function removeFormula(fi) {
+    custom.splice(fi - state.nGen, 1);
+    ['formulas', 'truth', 'marks', 'open', 'checked'].forEach(function (k) { state[k].splice(fi, 1); });
+    renderTable();
+    renderResults();
+    var next = document.querySelectorAll('#grid .rm')[fi - state.nGen] || document.getElementById('custom-open');
+    next.focus();
+  }
+  function readInput() {
+    var raw = document.getElementById('custom-input').value, r = parseFormula(raw);
+    if (r.err) {
+      var msg = { empty: T('errEmpty'), long: T('errLong'), end: T('errEnd'), paren: T('errParen'), binop: T('errBinop') }[r.err];
+      if (!msg) msg = r.err === 'char' ? T('errChar', r.ch, r.pos) : r.err === 'extra' ? T('errExtra', r.ch, r.pos) : T('errTok', r.ch, r.pos);
+      return { msg: msg, empty: r.err === 'empty' };
+    }
+    var names = state.model.atoms;
+    var bad = Object.keys(atomsIn(r.f, {})).filter(function (a) { return names.indexOf(a) < 0; });
+    if (bad.length) return { msg: T('errAtom', bad[0], names.join(', ')) };
+    var kf = key(r.f);
+    if (state.formulas.some(function (g) { return key(g) === kf; })) return { msg: T('errDup'), f: r.f };
+    return { f: r.f };
+  }
+  function updatePreview() {
+    var pv = document.getElementById('custom-preview');
+    if (document.getElementById('custom').hidden) return;
+    pv.innerHTML = '';
+    var r = readInput();
+    if (r.empty) return;
+    if (r.msg) {
+      var e = document.createElement('span'); e.className = 'err'; e.textContent = r.msg;
+      pv.appendChild(e);
+      return;
+    }
+    pv.appendChild(document.createTextNode(T('customWill')));
+    pv.appendChild(mathSpan(toTex(r.f, false, nota), italicLetters(toTxt(r.f, false, nota)), toTxt(r.f, false, nota)));
+  }
+  function renderPalette() {
+    var pal = document.getElementById('palette');
+    pal.innerHTML = '';
+    var ops = nota === 'box' ? ['□', '◇', '□⁻', '◇⁻'] : ['G', 'F', 'H', 'P'];
+    var syms = ['¬', '∧', '∨', '→', '↔'].concat(ops, ['U(', 'S(', ',', '(', ')'], state.model.atoms);
+    syms.forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+      if (/^[pqr]$/.test(c)) b.className = 'atom';
+      b.addEventListener('click', function () {
+        var inp = document.getElementById('custom-input');
+        var a = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
+        var z = inp.selectionEnd == null ? a : inp.selectionEnd;
+        inp.value = inp.value.slice(0, a) + c + inp.value.slice(z);
+        inp.focus();
+        inp.setSelectionRange(a + c.length, a + c.length);
+        updatePreview();
+      });
+      pal.appendChild(b);
+    });
+  }
+  function setCustomOpen(open) {
+    var form = document.getElementById('custom'), btn = document.getElementById('custom-open');
+    form.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { renderPalette(); updatePreview(); document.getElementById('custom-input').focus(); }
+    else btn.focus();
+  }
+  document.getElementById('custom-open').addEventListener('click', function () {
+    setCustomOpen(document.getElementById('custom').hidden);
+  });
+  document.getElementById('custom-cancel').addEventListener('click', function () { setCustomOpen(false); });
+  document.getElementById('custom-input').addEventListener('input', updatePreview);
+  document.getElementById('custom-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setCustomOpen(false);
+  });
+  document.getElementById('custom').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = readInput(), pv = document.getElementById('custom-preview');
+    if (!r.f || r.msg) {
+      pv.innerHTML = '';
+      var er = document.createElement('span'); er.className = 'err'; er.textContent = r.msg;
+      pv.appendChild(er);
+      return;
+    }
+    addFormula(r.f);
+    var inp = document.getElementById('custom-input');
+    inp.value = '';
+    pv.textContent = T('customAdded', state.formulas.length);
+    inp.focus();
+  });
+
+  document.getElementById('check').addEventListener('click', function () {
+    state.checked = state.checked.map(function () { return true; });
+    renderResults();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state.marks = state.marks.map(function (r) { return r.map(function () { return false; }); });
+    state.checked = state.checked.map(function () { return false; });
+    state.open = state.open.map(function () { return false; });
+    renderTable();
+    renderResults();
+  });
+  document.getElementById('new').addEventListener('click', function () { load(randomSeed(state.seed)); });
+  document.getElementById('book').addEventListener('click', function () { load(0); });
+
+  function openVariant() {
+    var raw = document.getElementById('variant').value.trim();
+    var v = /^\d{1,5}$/.test(raw) ? parseInt(raw, 10) : NaN;
+    if (!(v >= 0 && v <= 99999)) {
+      document.getElementById('variant-msg').textContent = T('badVariant');
+      return;
+    }
+    load(v);
+  }
+  document.getElementById('open').addEventListener('click', openVariant);
+  document.getElementById('variant').addEventListener('keydown', function (e) { if (e.key === 'Enter') openVariant(); });
+
+  window.__onMathReady = function () {
+    if (mathOn) return;
+    mathOn = true;
+    if (state.model) renderAll();
+  };
+
+  function setLang(l) {
+    if (l === lang) return;
+    lang = l;
+    try { localStorage.setItem('temporal-lang', l); } catch (e) { /* хранилище недоступно */ }
+    document.getElementById('variant-msg').textContent = '';
+    applyStatic();
+    persist(state.seed);
+    renderAll();
+    updatePreview();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+  });
+
+  // смена уровня: тот же номер варианта, но задание другого уровня
+  function setLevel(l) {
+    if (l === level) return;
+    level = l;
+    try { localStorage.setItem('temporal-level', l); } catch (e) { /* хранилище недоступно */ }
+    applyStatic();
+    load(state.seed || randomSeed());
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-level]'), function (b) {
+    b.addEventListener('click', function () { setLevel(b.getAttribute('data-level')); });
+  });
+
+  function setNota(n) {
+    if (n === nota) return;
+    nota = n;
+    try { localStorage.setItem('temporal-nota', n); } catch (e) { /* хранилище недоступно */ }
+    applyStatic();
+    persist(state.seed);
+    renderModelText();
+    renderTable();
+    renderResults();
+    renderPalette();
+    updatePreview();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nota]'), function (b) {
+    b.addEventListener('click', function () { setNota(b.getAttribute('data-nota')); });
+  });
+
+  document.getElementById('until').addEventListener('click', function () {
+    until = !until;
+    try { localStorage.setItem('temporal-until', until ? '1' : '0'); } catch (e) { /* хранилище недоступно */ }
+    applyStatic();
+    load(state.seed || randomSeed());
+  });
+
+  // переход по ссылке с другим адресом (меняется только якорь)
+  var ownHash = '';
+  window.addEventListener('hashchange', function () {
+    if ((location.hash || '') === ownHash) return;
+    lang = initialLang();
+    level = initialLevel();
+    until = initialUntil();
+    nota = initialNota();
+    applyStatic();
+    load(initialSeed());
+  });
+
+  lang = initialLang();
+  level = initialLevel();
+  until = initialUntil();
+  nota = initialNota();
+  applyStatic();
+  load(initialSeed());
+})();
+</script>
+</body>
+</html>
