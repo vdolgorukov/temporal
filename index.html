@@ -112,7 +112,6 @@ figure{margin:0}
 #line .dot0{fill:var(--bar);stroke:var(--bar)} #line .dot1{fill:var(--bar2);stroke:var(--bar2)} #line .dot2{fill:var(--bar3);stroke:var(--bar3)}
 #line .hollow{fill:var(--paper);stroke-width:2.2}
 #line .lbl-text{font-family:"PT Serif",Georgia,serif;font-style:italic;fill:var(--stroke)}
-#line .aux .lbl-text{fill:var(--muted)}
 #line .shade-f{fill:var(--fut)} #line .shade-p{fill:var(--pst)}
 #line .mname{cursor:pointer;outline:none}
 #line .mname .hit{fill:transparent;stroke:none}
@@ -972,7 +971,7 @@ window.MathJax = {
       secModel: 'Model', secTask: 'Task', sets: 'Model as sets',
       caption: 'Model ',
       frameNote: 'The order of (ℝ, <) is dense, with no first and no last moment.',
-      setsNote: 'Named moments are shown as t₁, t₂, …; the other endpoints of the intervals are named a, b, c, … here only for reference.',
+      setsNote: 'Only the named moments t₁, t₂, … are labelled on the picture. The other endpoints of the intervals are called a, b, c, … here and in the breakdown, for reference only.',
       order: 'Order: ', momentsHead: 'At the named moments: ', nothingTrue: 'no variable is true',
       momentHint: 'Click the name of a moment to see its future and its past.',
       futureOf: 'Future of ', pastOf: '; past: ',
@@ -1016,7 +1015,7 @@ window.MathJax = {
       secModel: 'Модель', secTask: 'Задание', sets: 'Модель в виде множеств',
       caption: 'Модель ',
       frameNote: 'Порядок (ℝ, <) плотный, без первого и последнего момента.',
-      setsNote: 'Названные моменты обозначены t₁, t₂, …; остальные концы интервалов названы здесь a, b, c, … только для удобства ссылок.',
+      setsNote: 'На рисунке подписаны только названные моменты t₁, t₂, … Остальные концы интервалов названы a, b, c, … здесь и в разборе — только для удобства ссылок.',
       order: 'Порядок: ', momentsHead: 'В названных моментах: ', nothingTrue: 'ни одна переменная не истинна',
       momentHint: 'Нажмите на имя момента, чтобы увидеть его будущее и прошлое.',
       futureOf: 'Будущее ', pastOf: '; прошлое: ',
@@ -1324,23 +1323,16 @@ window.MathJax = {
       }
     });
 
-    // имена точек под осью
+    // имена под осью только у названных моментов: остальные точки на рисунке безымянны
     m.bp.forEach(function (pos, k) {
       var l = m.lab[k], x = xs(pos);
-      if (l.kind === 't') {
-        var wl = svgLabel(momentTex(l.i), 't', String(m.base + l.i), 19);
-        wl.place(x, labY);
-        var g = svgEl('g', { 'class': 'mname', 'data-i': l.i, role: 'button', tabindex: 0 });
-        g.appendChild(svgEl('rect', { 'class': 'hit', x: fx(x - wl.w / 2 - 6), y: fx(labY - wl.h / 2 - 5), width: fx(wl.w + 12), height: fx(wl.h + 10), rx: 7 }));
-        g.appendChild(wl.el);
-        gL.appendChild(g);
-      } else {
-        var al = svgLabel(AUX[l.i], AUX[l.i], null, 15);
-        al.place(x, labY - 2);
-        var ag = svgEl('g', { 'class': 'aux' });
-        ag.appendChild(al.el);
-        gL.appendChild(ag);
-      }
+      if (l.kind !== 't') return;
+      var wl = svgLabel(momentTex(l.i), 't', String(m.base + l.i), 19);
+      wl.place(x, labY);
+      var g = svgEl('g', { 'class': 'mname', 'data-i': l.i, role: 'button', tabindex: 0 });
+      g.appendChild(svgEl('rect', { 'class': 'hit', x: fx(x - wl.w / 2 - 6), y: fx(labY - wl.h / 2 - 5), width: fx(wl.w + 12), height: fx(wl.h + 10), rx: 7 }));
+      g.appendChild(wl.el);
+      gL.appendChild(g);
     });
 
     svg.setAttribute('viewBox', [0, fx(topY - 10), GEO.W, fx(labY + 24 - topY + 10)].join(' '));
