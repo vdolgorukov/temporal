@@ -276,7 +276,6 @@ window.MathJax = {
     </div>
     <span class="spacer"></span>
     <button class="btn" id="new" type="button" data-i18n="newTask"></button>
-    <button class="btn" id="book" type="button" data-i18n="bookTask"></button>
     <div class="notation">
       <span class="notation-label" id="nota-label" data-i18n="notaLabel"></span>
       <div class="seg" role="group" aria-labelledby="nota-label">
@@ -967,7 +966,7 @@ window.MathJax = {
     en: {
       title: 'Truth of Formulas in a Temporal Model',
       lead: 'The frame is (ℝ, <): the moments are real numbers, and only some of them are named on the picture. For each formula, mark the named moments where it is true (or “in none of them”), and check it with the “Check” button below the formula, or check all of them at once. After checking you can open the breakdown: the sets of moments where the subformulas are true.',
-      variant: 'Variant', open: 'Open', newTask: 'New task', bookTask: 'Exercise 12.3',
+      variant: 'Variant', open: 'Open', newTask: 'New task',
       level: 'Difficulty', easy: 'Easy', medium: 'Medium', hard: 'Hard',
       untilBtn: 'Use U and S', notaLabel: 'Notation',
       secModel: 'Model', secTask: 'Task', sets: 'Model as sets',
@@ -1011,7 +1010,7 @@ window.MathJax = {
     ru: {
       title: 'Истинность формул во временной модели',
       lead: 'Шкала — (ℝ, <): моменты это действительные числа, и на рисунке названы не все моменты. Для каждой формулы отметьте названные моменты, в которых она истинна (или вариант «ни в одном»), и проверьте её кнопкой «Проверить» под формулой или все формулы сразу. После проверки можно открыть разбор: множества моментов, где истинны подформулы.',
-      variant: 'Вариант', open: 'Открыть', newTask: 'Новое задание', bookTask: 'Упражнение 12.3',
+      variant: 'Вариант', open: 'Открыть', newTask: 'Новое задание',
       level: 'Сложность', easy: 'Лёгкое', medium: 'Среднее', hard: 'Сложное',
       untilBtn: 'Использовать U и S', notaLabel: 'Обозначения',
       secModel: 'Модель', secTask: 'Задание', sets: 'Модель в виде множеств',
@@ -1830,7 +1829,6 @@ window.MathJax = {
     renderResults();
   });
   document.getElementById('new').addEventListener('click', function () { load(randomSeed(state.seed)); });
-  document.getElementById('book').addEventListener('click', function () { load(0); });
 
   function openVariant() {
     var raw = document.getElementById('variant').value.trim();
